@@ -857,6 +857,10 @@ def main():
     except Exception as e:
         print('  kalshi post counts failed', e); KPOSTS = {'built': int(time.time()), 'ev': []}
     try:
+        import mentions; mentions.main()
+    except Exception as e:
+        print('  mentions failed', e)
+    try:
         x_index(addrs)
     except Exception as e:
         print('  X index failed', e)

@@ -143,6 +143,7 @@ jobs:
           mkdir -p dist
           cp index.html dist/index.html
           if [ -s charts.json ]; then cp charts.json dist/charts.json; fi
+          if [ -s mentions.json ]; then cp mentions.json dist/mentions.json; fi
           if [ -s xindex.json ]; then cp xindex.json dist/xindex.json; fi
           test -s dist/index.html
           # Deploy this file only. raw.json, data.json, and debug.json stay on the runner.

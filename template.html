@@ -966,6 +966,22 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 #v-strength .ms-hide2{display:none}
 #v-live .lthl{font-size:14px;color:#ddd;margin:3px 0 2px;line-height:1.5}#v-live .lthl b{font-weight:600}#v-live .lthu{color:#999}
 #v-live .lthn{display:inline-block;font-size:11px;font-weight:600;background:#1f2a44;color:#93b4ff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+
+#v-mentions .mn-wrap{padding:0 36px 60px}@media(max-width:900px){#v-mentions .mn-wrap{padding:0 12px 40px}}
+.mn-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 18px}.mn-gap{flex:1}
+.mn-f,#mnbell{background:#151515;border:1px solid #2a2a2a;color:#aaa;border-radius:999px;padding:7px 14px;font:13px inherit;cursor:pointer}.mn-f.on{background:#fff;color:#000;border-color:#fff}#mnbell.on{color:#facc15;border-color:rgba(250,204,21,.5)}
+#mnq{background:#111;border:1px solid #2a2a2a;border-radius:10px;color:#fff;padding:8px 12px;font:13px inherit;min-width:240px}
+.mn-ev{background:#0c0c0c;border:1px solid #1f1f1f;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.mn-eh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.mn-eh img,.mn-eh .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;background:#1a1a1a;flex:none;display:grid;place-items:center;color:#777;font-weight:600}
+.mn-eh a{color:#fff;text-decoration:none;font-size:16px;font-weight:600;line-height:1.3}.mn-eh a:hover{text-decoration:underline}
+.mn-meta{font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#777;margin-top:3px}
+.mn-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.mn-r{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#121212;border:1px solid #1d1d1d;border-radius:10px;padding:9px 12px;text-decoration:none;color:#ddd;font-size:13px}
+.mn-r:hover{border-color:#3a3a3a}.mn-r .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn-r .p{font:600 13px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#4ade80;flex:none}.mn-r .p.lo{color:#f87171}
+.mn-new{display:inline-block;background:#facc15;color:#000;font:700 10px ui-monospace,monospace;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+.mn-r.isnew{border-color:rgba(250,204,21,.45)}
+.mn-empty{color:#777;padding:30px 0}
+.savn.mnew{background:#facc15;color:#000}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -983,6 +999,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
    <a class="nv" data-v="strength" onclick="view('strength')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h7M14 12h7"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M12 6v12"/></svg></em>Market Analysis</a>
    <a class="nv" data-v="live" onclick="view('live')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></em>Live Trades</a>
    <a class="nv" data-v="inflows" onclick="view('inflows')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></em>Money Flow</a>
+   <a class="nv" data-v="mentions" onclick="view('mentions')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></em>Mentions<span class="savn mnew" id="mnn" style="display:none"></span></a>
    <a class="nv" data-v="posts" onclick="view('posts')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></em>Post Counts</a>
    <a class="nv" data-v="traders" onclick="view('traders')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/></svg></em>Traders</a>
    <a class="nv" data-v="tips" onclick="view('tips')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.3-2.5 4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></em>How to use</a>
@@ -1020,6 +1037,22 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
    <div class="grid" id="iflist"></div>
   </div>
 
+  <div class="v" id="v-mentions" style="display:none">
+   <div class="hero"><div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">POLYMARKET · EVERY OPEN MARKET WITH "SAY" IN IT</div>
+    <h2>Mentions</h2>
+    <div class="sortnote" id="mnnote">Will they say the word? New markets are marked NEW</div>
+   </div></div>
+   <div class="mn-wrap">
+    <div class="mn-bar">
+     <button class="mn-f on" data-f="all">All</button><button class="mn-f" data-f="new">New</button><button class="mn-f" data-f="soon">Ending soon</button>
+     <span class="mn-gap"></span>
+     <input id="mnq" type="search" placeholder="Search speaker, event or word" autocomplete="off">
+     <button id="mnbell" type="button" title="Get a browser notification when a new mention market appears">🔔 Notify me</button>
+    </div>
+    <div id="mnlist"><div class="mn-empty">Loading mention markets…</div></div>
+   </div>
+  </div>
   <div class="v" id="v-posts" style="display:none">
    <div class="hero"><div>
     <div class="muted" style="font-size:12px;margin-bottom:12px">ELON ON X · TRUMP ON TRUTH SOCIAL</div>
@@ -1297,7 +1330,47 @@ const holdBar=(held,bt,cls)=>{const h=+held||0,b=+bt||0,p=b>0?Math.max(0,Math.mi
 const grpBand=(sd,label,avg,now,val,sh,frac)=>{const g=sd=='Yes'?'gy':sd=='No'?'gn':'gx',cls=sd=='Yes'?'sy':sd=='No'?'sn':'sx';
  return `<tr class="grp ${g}"><td colspan="6"><div class="gtop"><span class="side ${cls}">${sd?String(sd).toUpperCase():'OTHER'}</span><span class="gc">${label}</span>`+
   `<span class="gsz" title="${Math.round((frac||0)*100)}% of the smart money in this market"><b>${usdK(val)}</b><small>${K(sh)} shares</small></span></div>${rngTrack(avg,now)}</td></tr>`};
-function view(v){if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='posts')pcInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
+
+/* ---------- Mentions: open Polymarket markets with "say" in the question ---------- */
+let MN=null,MNF='all',MNQ='';
+const MN_SEEN_K='sm_ment_seen',MN_NOTI_K='sm_ment_noti';
+const mnSeen=()=>{const v=LS.get(MN_SEEN_K,null);return v&&typeof v=='object'?v:null};
+async function mnLoad(){try{const d=await fetch('mentions.json?t='+Date.now()).then(r=>r.ok?r.json():null);if(d&&Array.isArray(d.m)){MN=d;mnBadge(true)}}catch(e){}return MN}
+function mnIsNew(m,seen){return seen?!seen[m.id]:(Date.now()/1000-m.new<86400)}   // first visit: last 24h count as new
+function mnBadge(fromPoll,noRender){if(!MN)return;let seen=mnSeen();
+ if(!seen){seen={};MN.m.forEach(m=>{if(!mnIsNew(m,null))seen[m.id]=1});LS.set(MN_SEEN_K,seen)}
+ const fresh=MN.m.filter(m=>!seen[m.id]),el=document.getElementById('mnn');
+ if(el){el.textContent=fresh.length?fresh.length+' new':'';el.style.display=fresh.length?'':'none'}
+ // browser notification for ones we haven't notified about yet
+ if(fromPoll&&LS.get(MN_NOTI_K,0)&&'Notification' in window&&Notification.permission==='granted'){const told=LS.get('sm_ment_told',{})||{};const nw=fresh.filter(m=>!told[m.id]);
+  if(nw.length){nw.forEach(m=>told[m.id]=1);LS.set('sm_ment_told',told);try{const n=new Notification(nw.length==1?'New mention market':nw.length+' new mention markets',{body:nw.slice(0,3).map(m=>m.q).join('\n'),icon:nw[0].img||undefined,tag:'sm-mentions'});n.onclick=()=>{window.focus();view('mentions')}}catch(e){}}}
+ const vis=document.getElementById('v-mentions');if(!noRender&&vis&&vis.style.display!='none')mnRender()}
+function mnMarkSeen(){if(!MN)return;const seen=mnSeen()||{};MN.m.forEach(m=>seen[m.id]=1);LS.set(MN_SEEN_K,seen);const told=LS.get('sm_ment_told',{})||{};MN.m.forEach(m=>told[m.id]=1);LS.set('sm_ment_told',told)}
+function mnRender(){const box=document.getElementById('mnlist');if(!box)return;
+ if(!MN){box.innerHTML='<div class="mn-empty">Loading mention markets…</div>';mnLoad().then(()=>MN?mnRender():box.innerHTML='<div class="mn-empty">Mention markets are not available yet. They appear after the next site update.</div>');return}
+ const seen=mnSeen()||{},now=Date.now()/1000,q=MNQ.trim().toLowerCase();
+ let rows=MN.m.filter(m=>m.open!==false&&(!m.end||m.end>now-3600));
+ if(q)rows=rows.filter(m=>(m.q+' '+m.ev+' '+m.w).toLowerCase().includes(q));
+ if(MNF=='new')rows=rows.filter(m=>!seen[m.id]);
+ const G={};rows.forEach(m=>{const k=m.eid||m.es||m.id,g=G[k]||(G[k]={ev:m.ev||m.q,url:m.url,img:m.img,end:m.end,new:0,vol:0,n:0,fresh:0,m:[]});g.m.push(m);g.vol+=m.vol||0;g.new=Math.max(g.new,m.new||0);g.end=g.end&&m.end?Math.min(g.end,m.end):(g.end||m.end);if(!seen[m.id])g.fresh++});
+ let gs=Object.values(G);gs.sort(MNF=='soon'?(a,b)=>(a.end||9e12)-(b.end||9e12):(a,b)=>(b.fresh>0)-(a.fresh>0)||b.new-a.new);
+ const ago=t=>{const d=now-t;return d<3600?Math.max(1,Math.round(d/60))+'m ago':d<86400?Math.round(d/3600)+'h ago':Math.round(d/86400)+'d ago'};
+ const left=t=>{if(!t)return '';const d=t-now;return d<=0?'ending now':d<3600?'ends in '+Math.round(d/60)+'m':d<86400*2?'ends in '+Math.round(d/3600)+'h':'ends '+new Date(t*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+ const esc=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+ document.getElementById('mnnote').textContent=`${rows.length} open markets in ${gs.length} events · updated ${ago(MN.built)}`;
+ box.innerHTML=gs.length?gs.map(g=>{g.m.sort((a,b)=>(b.yes||0)-(a.yes||0));const L=(g.ev.match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase();
+  return `<div class="mn-ev"><div class="mn-eh">${g.img?`<img src="${esc(g.img)}" loading="lazy" alt="" referrerpolicy="no-referrer">`:`<span class="ph">${L}</span>`}<div><a href="${esc(g.url)}" target="_blank" rel="noopener">${g.fresh?'<span class="mn-new">'+(g.fresh>1?g.fresh+' NEW':'NEW')+'</span>':''}${esc(g.ev)}</a>
+   <div class="mn-meta">${g.m.length} market${g.m.length>1?'s':''} · $${K(g.vol)} vol · ${left(g.end)} · listed ${ago(g.new)}</div></div></div>
+   <div class="mn-rows">${g.m.map(m=>{const p=m.yes==null?'–':Math.round(m.yes*100)+'¢',nw=!seen[m.id];return `<a class="mn-r${nw?' isnew':''}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.q)}"><span class="w">${nw?'<span class="mn-new">NEW</span>':''}${esc(m.w||m.q)}</span><span class="p${m.yes!=null&&m.yes<.5?' lo':''}">Yes ${p}</span></a>`}).join('')}</div></div>`}).join(''):`<div class="mn-empty">${MNF=='new'?'No new mention markets since your last visit.':'No mention markets match.'}</div>`;
+}
+function mnInit(){mnRender();clearTimeout(mnInit.t);mnInit.t=setTimeout(()=>{if(document.getElementById('v-mentions').style.display!='none'){mnMarkSeen();mnBadge(false,true)}},6000)}
+document.addEventListener('click',e=>{const f=e.target.closest('.mn-f');if(f){MNF=f.dataset.f;document.querySelectorAll('.mn-f').forEach(x=>x.classList.toggle('on',x===f));mnRender()}
+ if(e.target.closest('#mnbell')){const on=!LS.get(MN_NOTI_K,0);if(on&&'Notification' in window&&Notification.permission!=='granted'){Notification.requestPermission().then(p=>{LS.set(MN_NOTI_K,p==='granted'?1:0);mnBell()})}else{LS.set(MN_NOTI_K,on?1:0);mnBell()}}});
+document.addEventListener('input',e=>{if(e.target.id=='mnq'){MNQ=e.target.value;mnRender()}});
+function mnBell(){const b=document.getElementById('mnbell');if(!b)return;const on=!!LS.get(MN_NOTI_K,0)&&'Notification' in window&&Notification.permission==='granted';b.classList.toggle('on',on);b.textContent=on?'🔔 Notifications on':'🔔 Notify me'}
+mnBell();mnLoad();setInterval(()=>{if(document.visibilityState==='visible'||LS.get(MN_NOTI_K,0))mnLoad()},5*60*1000);
+
+function view(v){if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
 
 /* Signals + Wallet Analysis. Built from the same open positions as Markets (DS) and traders (TRS).
    A picked wallet is then loaded live from the data API, same as the prototype. */
