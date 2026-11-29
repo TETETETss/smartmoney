@@ -1338,14 +1338,14 @@ const mnSeen=()=>{const v=LS.get(MN_SEEN_K,null);return v&&typeof v=='object'?v:
 async function mnLoad(){try{const d=await fetch('mentions.json?t='+Date.now()).then(r=>r.ok?r.json():null);if(d&&Array.isArray(d.m)){MN=d;mnBadge(true)}}catch(e){}return MN}
 function mnIsNew(m,seen){return seen?!seen[m.id]:(Date.now()/1000-m.new<86400)}   // first visit: last 24h count as new
 function mnBadge(fromPoll,noRender){if(!MN)return;let seen=mnSeen();
- if(!seen){seen={};MN.m.forEach(m=>{if(!mnIsNew(m,null))seen[m.id]=1});LS.set(MN_SEEN_K,seen)}
+ if(!seen||!seen._v){if(!MN.m.length)return;seen={_v:1};MN.m.forEach(m=>{if(!mnIsNew(m,null))seen[m.id]=1});LS.set(MN_SEEN_K,seen)}   // first visit: only the last 24h count as new
  const fresh=MN.m.filter(m=>!seen[m.id]),el=document.getElementById('mnn');
  if(el){el.textContent=fresh.length?fresh.length+' new':'';el.style.display=fresh.length?'':'none'}
  // browser notification for ones we haven't notified about yet
  if(fromPoll&&LS.get(MN_NOTI_K,0)&&'Notification' in window&&Notification.permission==='granted'){const told=LS.get('sm_ment_told',{})||{};const nw=fresh.filter(m=>!told[m.id]);
   if(nw.length){nw.forEach(m=>told[m.id]=1);LS.set('sm_ment_told',told);try{const n=new Notification(nw.length==1?'New mention market':nw.length+' new mention markets',{body:nw.slice(0,3).map(m=>m.q).join('\n'),icon:nw[0].img||undefined,tag:'sm-mentions'});n.onclick=()=>{window.focus();view('mentions')}}catch(e){}}}
  const vis=document.getElementById('v-mentions');if(!noRender&&vis&&vis.style.display!='none')mnRender()}
-function mnMarkSeen(){if(!MN)return;const seen=mnSeen()||{};MN.m.forEach(m=>seen[m.id]=1);LS.set(MN_SEEN_K,seen);const told=LS.get('sm_ment_told',{})||{};MN.m.forEach(m=>told[m.id]=1);LS.set('sm_ment_told',told)}
+function mnMarkSeen(){if(!MN)return;const seen=mnSeen()||{};seen._v=1;MN.m.forEach(m=>seen[m.id]=1);LS.set(MN_SEEN_K,seen);const told=LS.get('sm_ment_told',{})||{};MN.m.forEach(m=>told[m.id]=1);LS.set('sm_ment_told',told)}
 function mnRender(){const box=document.getElementById('mnlist');if(!box)return;
  if(!MN){box.innerHTML='<div class="mn-empty">Loading mention markets…</div>';mnLoad().then(()=>MN?mnRender():box.innerHTML='<div class="mn-empty">Mention markets are not available yet. They appear after the next site update.</div>');return}
  const seen=mnSeen()||{},now=Date.now()/1000,q=MNQ.trim().toLowerCase();
