@@ -298,5 +298,10 @@
     "address": "0xb89f5425341719d298dc2f5b9a92374f5fde1c44",
     "name": "iutwpfal",
     "min": 500
+  },
+  {
+    "address": "0xd1acd3925d895de9aec98ff95f3a30c5279d08d5",
+    "name": "Kickstand7",
+    "min": 500
   }
 ]
