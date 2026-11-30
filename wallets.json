@@ -278,5 +278,10 @@
     "address": "0x847667d84fc4d81db36689c4f4c5845c8d125418",
     "name": "DonationsReceiver",
     "min": 500
+  },
+  {
+    "address": "0xb37aa8834f9baefc6fb3312f59df8ddf0348f1b1",
+    "name": "Raskell",
+    "min": 500
   }
 ]
