@@ -992,6 +992,10 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .ms-trk .in{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid #bbb;background:#121212}
 .ms-trk .nw{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid #121212}.ms-trk .nw.up{background:#4ade80}.ms-trk .nw.dn{background:#f87171}.ms-trk .nw.fl{background:#bbb}
 .ms-trk .lb{position:absolute;top:17px;font:10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;transform:translateX(-50%);white-space:nowrap}.ms-trk .lb.n,.ms-trk .lb b{color:#fff;font-weight:400}
+
+.osm{margin-top:-2px}.osm-b{width:100%;text-align:left;background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.22);color:#facc15;border-radius:10px;padding:9px 12px;font:13px inherit;cursor:pointer}.osm-b:hover{background:rgba(250,204,21,.12)}
+.osm-l{display:none;margin-top:8px}.osm.open .osm-l{display:block}.osm-m{color:#888;font-size:12px;padding:6px 2px}
+.osm table{font-size:12px}.osm td,.osm th{padding:6px 4px}.osm-n a{color:#ddd;max-width:110px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.osm .pnlp{color:#4ade80}.osm .pnln{color:#f87171}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -1304,6 +1308,7 @@ const grpHtml=['Yes','No',null].map(sd=>{const g=m.tr.filter(t=>(t.side||null)==
  <div class="st"><label>NOW</label><div class="v"><span class="${yes?'g':'rd'}">${m.top.toUpperCase()} ${c(ask)}¢</span></div></div></div>
  <table><tr><th>Trader</th><th class="r">Value</th><th class="r">Size</th><th class="r">Avg</th><th class="r szh" title="% of the trader's portfolio (open positions + stablecoin cash) in this market">Size %</th><th class="r">PnL</th></tr>${rows}</table>
  ${CH[m.url]?`<button class="chb" onclick="openChart(${mi})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Open chart<span class="muted">· trader buys on chart</span></button>`:''}
+ <div class="osm" data-u="${m.url}"><button type="button" class="osm-b" onclick="osmLoad(this,${mi})">◆ Smart money outside your list <span class="muted">▾</span></button><div class="osm-l"></div></div>
  <details><summary><span>News &amp; analysis</span><span class="stags"><span class="pill acc">${m.cat}</span><span class="pill">Ends ${endS(m.end)}</span></span></summary>${ana(m,ask)}</details></div>`});grid._rest=CARDS.slice(PAGE);grid.innerHTML=CARDS.slice(0,PAGE).join('');masonry();gridSent()}
 
 const API='https://data-api.polymarket.com/v2/';
@@ -1379,6 +1384,27 @@ document.addEventListener('click',e=>{const f=e.target.closest('.mn-f');if(f){MN
 document.addEventListener('input',e=>{if(e.target.id=='mnq'){MNQ=e.target.value;mnRender()}});
 function mnBell(){const b=document.getElementById('mnbell');if(!b)return;const on=!!LS.get(MN_NOTI_K,0)&&'Notification' in window&&Notification.permission==='granted';b.classList.toggle('on',on);b.textContent=on?'🔔 Notifications on':'🔔 Notify me'}
 mnBell();mnLoad();setInterval(()=>{if(document.visibilityState==='visible'||LS.get(MN_NOTI_K,0))mnLoad()},5*60*1000);
+
+
+/* Smart money outside your list: other wallets in this market that pass the smart-money test (same rules as Market Strength) */
+const OSM={};
+async function osmLoad(btn,mi){const box=btn.parentElement,list=box.querySelector('.osm-l'),m=D[mi];if(!m)return;
+ if(box.classList.contains('open')&&OSM[m.url]&&!OSM[m.url].busy){box.classList.remove('open');return}
+ box.classList.add('open');
+ if(!OSM[m.url]){OSM[m.url]={busy:1};list.innerHTML='<div class="osm-m">Checking every holder of this market… (takes a few seconds)</div>';
+  try{const f=await msFind(m.url);if(!f)throw 0;const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');const mk=(f.markets||[]).find(x=>norm(x.question)==norm(m.t))||f.chosen;
+   const d=await msAnalyze(mk);const outs=d.outs||['Yes','No'];
+   const hs=d.holders.filter(h=>h.smart&&!h.tracked&&h.value>=10).sort((a,b)=>b.value-a.value);OSM[m.url]={hs,outs}}
+  catch(e){OSM[m.url]={err:1}}}
+ osmDraw(box,m)}
+function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=box.querySelector('.osm-b');if(!r||r.busy)return;
+ if(r.err){list.innerHTML='<div class="osm-m">Could not load holders for this market (Polymarket data needs your VPN on).</div>';OSM[m.url]=null;return}
+ const n=r.hs.length;btn.innerHTML='◆ '+n+' smart wallet'+(n==1?'':'s')+' outside your list <span class="muted">'+(box.classList.contains('open')?'▴':'▾')+'</span>';
+ if(!n){list.innerHTML='<div class="osm-m">No other smart wallets hold this market right now.</div>';return}
+ const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+ list.innerHTML='<table><tr><th>Trader</th><th>Side</th><th class="r">Value</th><th class="r">Avg</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+r.hs.slice(0,25).map(h=>{const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
+  return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td><span class="side '+cls+'">'+E(String(sd).toUpperCase())+'</span></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td>'+
+   '<td class="r '+(h.ppct==null?'':h.ppct>=0?'pnlp':'pnln')+'">'+(h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'</td><td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+(n>25?'<div class="osm-m">+ '+(n-25)+' more in Market Analysis</div>':'')}
 
 function view(v){if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
 
