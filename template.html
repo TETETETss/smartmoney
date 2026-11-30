@@ -983,6 +983,15 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .mn-r.isnew{border-color:rgba(250,204,21,.45)}
 .mn-empty{color:#777;padding:30px 0}
 .savn.mnew{background:#facc15;color:#000}
+
+#v-strength .ms-tb tr.ms-tr2 td{border-top:0;padding-top:0;padding-bottom:12px}
+.ms-trk{position:relative;height:30px;margin:0 22px 0 6px}
+.ms-trk .ln{position:absolute;left:0;right:0;top:8px;height:2px;background:#2e2e2e;border-radius:1px}
+.ms-trk .tk{position:absolute;top:4px;width:1px;height:10px;background:#3a3a3a}
+.ms-trk .seg{position:absolute;top:7px;height:4px;border-radius:2px}.ms-trk .seg.up{background:#4ade80}.ms-trk .seg.dn{background:#f87171}
+.ms-trk .in{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid #bbb;background:#121212}
+.ms-trk .nw{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid #121212}.ms-trk .nw.up{background:#4ade80}.ms-trk .nw.dn{background:#f87171}.ms-trk .nw.fl{background:#bbb}
+.ms-trk .lb{position:absolute;top:17px;font:10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;transform:translateX(-50%);white-space:nowrap}.ms-trk .lb.n,.ms-trk .lb b{color:#fff;font-weight:400}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -2882,10 +2891,14 @@ function msRender(m,data,markets){
  const sSide=N.smart>=Y.smart?N:Y,rSide=N.reg>=Y.reg?N:Y;
  const sPct=sA?Math.round(sSide.smart/sA*100):0,rPct=rA?Math.round(rSide.reg/rA*100):0;
  const w=v=>(v/all*100).toFixed(2)+'%',lab=(v,t,c)=>v/all>.12?`<span style="color:${c}">${t}</span>`:'';
+ const _px=msJ(m.outcomePrices,[.5,.5]).map(Number),_ba=msNum(m.bestAsk),_bb=msNum(m.bestBid),NOWP=[_ba>0&&_ba<1?_ba:_px[0],_bb>0&&_bb<1?1-_bb:(_px[1]!=null?_px[1]:1-_px[0])];
+ const trk=(avg,nw)=>{if(!(avg>0)||nw==null||!isFinite(nw))return '';const a=Math.max(0,Math.min(100,Math.round(avg*100))),n=Math.max(0,Math.min(100,Math.round(nw*100))),dir=n>a?'up':n<a?'dn':'fl',lo=Math.min(a,n),hi=Math.max(a,n),close=Math.abs(a-n)<12;
+  const lb=dir=='fl'?`<div class="lb n" style="left:${a}%">in = now ${a}¢</div>`:close?`<div class="lb" style="left:${(a+n)/2}%">in ${a}¢ → <b>now ${n}¢</b></div>`:`<div class="lb" style="left:${a}%">in ${a}¢</div><div class="lb n" style="left:${n}%">now ${n}¢</div>`;
+  return `<div class="ms-trk" title="Paid ${a}¢ · now ${n}¢"><div class="ln"></div>${[0,25,50,75,100].map(t=>`<div class="tk" style="left:${t}%"></div>`).join('')}${dir!='fl'?`<div class="seg ${dir}" style="left:${lo}%;width:${hi-lo}%"></div>`:''}<div class="in" style="left:${a}%"></div><div class="nw ${dir}" style="left:${n}%"></div>${lb}</div>`};
  const card=(s,i)=>`<div class="ms-side"><h4 class="${i?'ms-r':'ms-g'}">${msEsc(s.label)} · ${msMoney(s.total)}</h4>
    <div class="ms-ln"><span><span class="ms-sq" style="background:${i?'#991b1b':'#166534'}"></span>Smart (${msPl(s.sN,'wallet')})</span><b>${msMoney(s.smart)} · ${s.total?Math.round(s.smart/s.total*100):0}%</b></div>
    ${s.sN?`<button class="ms-tk" data-i="${i}">${s.tk?'★ ':''}${s.tk} on your list ▾</button><div class="ms-wl ms-hide" id="mswl${i}"><table class="ms-tb"><tr><th>Trader</th><th>Value</th><th>Size</th><th>Avg</th><th title="Share of the trader's open positions in this market">Size %</th><th title="Profit on this position">PnL</th><th>All-time</th></tr>${(()=>{const mx=Math.max(1,...s.list.map(h=>h.value));return s.list.map(h=>`<tr><td><a class="ms-tw" href="https://polymarket.com/profile/${h.w}" target="_blank" rel="noopener">${h.img?`<img src="${msEsc(h.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms-av',textContent:'${msEsc(msName(h)[0].toUpperCase())}'}))">`:`<span class="ms-av">${msEsc(msName(h)[0].toUpperCase())}</span>`}<span class="ms-nm"><span>${h.tracked?'<span class="ms-st">★</span> ':''}${msEsc(msName(h))}</span><i class="ms-pb ${i?'ms-pbn':''}"><b style="width:${Math.max(3,Math.round(h.value/mx*100))}%"></b></i></span></a></td>
-<td>${msMoney(h.value)}</td><td>${msK(h.size)}</td><td>${h.avg?'@'+Math.round(h.avg*100):'—'}</td><td class="ms-g">${h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%'}</td><td class="${h.ppct==null?'ms-mut':h.ppct>=0?'ms-g':'ms-r'}">${h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%'}</td><td class="${h.pnl==null?'ms-mut':h.pnl>=0?'ms-g':'ms-r'}">${h.pnl==null?'—':msMoney(h.pnl,true)}</td></tr>`).join('')})()}</table></div>`:''}
+<td>${msMoney(h.value)}</td><td>${msK(h.size)}</td><td>${h.avg?'@'+Math.round(h.avg*100):'—'}</td><td class="ms-g">${h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%'}</td><td class="${h.ppct==null?'ms-mut':h.ppct>=0?'ms-g':'ms-r'}">${h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%'}</td><td class="${h.pnl==null?'ms-mut':h.pnl>=0?'ms-g':'ms-r'}">${h.pnl==null?'—':msMoney(h.pnl,true)}</td></tr><tr class="ms-tr2"><td></td><td colspan="6">${trk(h.avg,NOWP[i])}</td></tr>`).join('')})()}</table></div>`:''}
    <div class="ms-ln"><span><span class="ms-sq" style="background:${i?'#fca5a5':'#86efac'}"></span>Regular (${msPl(s.rN,'wallet')})</span><b>${msMoney(s.reg)} · ${s.total?Math.round(s.reg/s.total*100):0}%</b></div>
    <div class="ms-ln ms-sep"><span>Smart PnL on this market</span><b class="${msNum(s.sp)>=0?'ms-g':'ms-r'}">${s.sp==null?'—':msMoney(s.sp,true)}</b></div></div>`;
  ms$('#msout').innerHTML=`<div class="ms-card">
