@@ -659,7 +659,8 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 #v-portfolio .track .lb.n{color:#fff}
 #v-portfolio .psz{text-align:right}#v-portfolio .psz b{display:block;font-size:15px;font-weight:600}#v-portfolio .psz small{font-size:11px;color:#777}
 #v-portfolio .psz .sb{height:3px;border-radius:2px;background:#262626;margin-top:6px;overflow:hidden}#v-portfolio .psz .sb i{display:block;height:100%;background:#e8e8e8;border-radius:2px;margin-left:auto}
-#v-portfolio .ppl{text-align:right}#v-portfolio .psz .szr{display:flex;align-items:center;gap:8px;margin-top:7px}#v-portfolio .psz .szr .sb{flex:1;margin:0}#v-portfolio .psz .szr .sb i{margin-left:0}#v-portfolio .psz .szr span{font:600 11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#ddd;min-width:34px;text-align:right}#v-portfolio .pfpv{margin:6px 0 2px;font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--xmu,#888)}#v-portfolio .pfpv b{color:#fff;font-weight:600}#v-portfolio .ppl b{display:block;font-size:15px;font-weight:600}#v-portfolio .ppl small{font-size:11px;color:#777}
+#v-portfolio .ppl{text-align:right}#v-portfolio .pfb-empty{color:#777;padding:14px 0}#v-portfolio .pfb-t{color:#ddd;font-weight:600}#v-portfolio .pfb-x{color:#888}#v-portfolio .pfb-more{margin-top:12px;background:#151515;border:1px solid #2a2a2a;color:#ccc;border-radius:999px;padding:8px 16px;font:13px inherit;cursor:pointer}#v-portfolio .ppl b.ok{color:#4ade80}#v-portfolio .ppl b.bad{color:#f87171}
+#v-portfolio .psz .szr{display:flex;align-items:center;gap:8px;margin-top:7px}#v-portfolio .psz .szr .sb{flex:1;margin:0}#v-portfolio .psz .szr .sb i{margin-left:0}#v-portfolio .psz .szr span{font:600 11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#ddd;min-width:34px;text-align:right}#v-portfolio .pfpv{margin:6px 0 2px;font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--xmu,#888)}#v-portfolio .pfpv b{color:#fff;font-weight:600}#v-portfolio .ppl b{display:block;font-size:15px;font-weight:600}#v-portfolio .ppl small{font-size:11px;color:#777}
 #v-portfolio .pfleg{display:flex;gap:16px;flex-wrap:wrap;font:11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#999;letter-spacing:.4px}
 #v-portfolio .pfleg span{display:flex;align-items:center;gap:6px}
 #v-portfolio .pfleg .o{width:12px;height:12px;border-radius:50%;border:2px solid #bbb;display:inline-block}#v-portfolio .pfleg .f{width:12px;height:12px;border-radius:50%;background:#4ade80;display:inline-block}#v-portfolio .pfleg .f.r{background:#f87171}
@@ -1505,7 +1506,36 @@ async function pfReload(){
  }catch(e){if(token!==pfTok) return;PFTOP=top}
  pfRender();
 }
-function pfRender(){
+
+/* Newest buys: the wallet's latest BUY trades, merged per market + side */
+const PFB={};let PFBN=8;
+async function pfBuys(P){const box=document.querySelector('#pfbuys .pfb-body');if(!box||!P||!P.addr)return;const a=P.addr.toLowerCase();
+ if(!PFB[a]){box.innerHTML='<div class="pfb-empty">Loading recent buys…</div>';try{const j=await jget('activity',{user:a,type:'TRADE',limit:200});PFB[a]=(j&&j.data)||(Array.isArray(j)?j:[])}catch(e){PFB[a]=null}}
+ if(PFCUR!==P)return;const rows=PFB[a];const b2=document.querySelector('#pfbuys .pfb-body');if(!b2)return;
+ if(!rows){b2.innerHTML='<div class="pfb-empty">Could not load trades for this wallet.</div>';return}
+ const g=(o,...k)=>{for(const x of k)if(o&&o[x]!=null&&o[x]!=='')return o[x]},n=x=>+x||0,now=Date.now()/1000;
+ const G={};rows.filter(t=>String(g(t,'side')).toUpperCase()==='BUY').forEach(t=>{const cid=g(t,'condition_id','conditionId')||g(t,'slug')||g(t,'title'),out=g(t,'outcome')||'',k=cid+'|'+out;
+  const e=G[k]||(G[k]={cid,out,t:g(t,'title')||'',icon:g(t,'icon')||'',slug:g(t,'event_slug','eventSlug','slug')||'',usd:0,sh:0,n:0,last:0,first:9e12});
+  const sz=n(g(t,'size')),pr=n(g(t,'price')),u=n(g(t,'usdc_size','usdcSize'))||sz*pr;e.usd+=u;e.sh+=sz;e.n++;const ts=n(g(t,'timestamp'));e.last=Math.max(e.last,ts);e.first=Math.min(e.first,ts)});
+ const L=Object.values(G).sort((x,y)=>y.last-x.last);
+ if(!L.length){b2.innerHTML='<div class="pfb-empty">No buys in their latest trades.</div>';return}
+ const pos=(P.pos||[]),PV=pos.reduce((s,x)=>s+(+x.val||0),0)+(+P.cash||0);
+ const ago=t=>{const d=now-t;return d<3600?Math.max(1,Math.round(d/60))+'m ago':d<86400?Math.round(d/3600)+'h ago':Math.round(d/86400)+'d ago'};
+ const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+ b2.innerHTML=L.slice(0,PFBN).map(e=>{const avg=e.sh?e.usd/e.sh:0,p=pos.find(x=>(x.cid&&x.cid===e.cid)||(x.t===e.t&&String(x.side).toLowerCase()===String(e.out).toLowerCase())),nw=p?+p.now:null;
+  const a0=Math.round(avg*100),n0=nw!=null?Math.round(nw*100):null,dir=n0==null?'fl':n0>a0?'up':n0<a0?'dn':'fl',lo=n0==null?a0:Math.min(a0,n0),hi=n0==null?a0:Math.max(a0,n0);
+  const trk='<div class="track"><div class="ln"></div>'+[0,25,50,75,100].map(t=>'<div class="tk" style="left:'+t+'%"></div>').join('')+(n0!=null&&dir!='fl'?'<div class="seg '+dir+'" style="left:'+lo+'%;width:'+(hi-lo)+'%"></div>':'')+'<div class="in" style="left:'+a0+'%"></div>'+(n0!=null?'<div class="nw '+dir+'" style="left:'+n0+'%"></div>':'')+
+   '<div class="lb" style="left:'+a0+'%">in '+a0+'¢</div>'+(n0!=null&&Math.abs(n0-a0)>=12?'<div class="lb n" style="left:'+n0+'%">now '+n0+'¢</div>':'')+'</div>';
+  const pl=n0!=null&&a0?((n0-a0)/a0*100):null,sd=String(e.out).toUpperCase(),cls=sd=='YES'?'sy':sd=='NO'?'sn':'sx';
+  return '<div class="prow"><div class="pmk">'+(e.icon?'<img src="'+E(e.icon)+'" loading="lazy" alt="" referrerpolicy="no-referrer">':'<span class="mph">'+E((String(e.t).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>')+'<div><a class="tlk" data-cid="'+E(e.cid)+'" href="https://polymarket.com/event/'+E(e.slug)+'" target="_blank" rel="noopener">'+E(e.t)+'</a>'+
+   '<small><span class="side '+cls+'">'+E(sd||'—')+'</span> · '+e.n+' buy'+(e.n>1?'s':'')+' · <b class="pfb-t">'+ago(e.last)+'</b>'+(p?'':' · <span class="pfb-x">no longer held</span>')+'</small></div></div>'+trk+
+   '<div class="psz"><b>'+usdK(e.usd)+'</b><small>'+K(e.sh)+' shares</small>'+(PV>0?'<div class="szr"><div class="sb"><i style="width:'+Math.max(2,Math.min(100,e.usd/PV*100))+'%"></i></div><span>'+(e.usd/PV*100<10?(e.usd/PV*100).toFixed(1):Math.round(e.usd/PV*100))+'%</span></div>':'')+'</div>'+
+   '<div class="ppl"><b class="'+(pl==null?'':pl>=0?'ok':'bad')+'">'+(pl==null?'—':(pl>=0?'+':'')+pl.toFixed(1)+'%')+'</b><small>'+(pl==null?'':'since buy')+'</small></div></div>'}).join('')+
+  (L.length>PFBN?'<button type="button" class="pfb-more">Show more ('+(L.length-PFBN)+')</button>':'');
+}
+document.addEventListener('click',e=>{if(e.target.closest('.pfb-more')){PFBN+=8;pfBuys(PFCUR)}});
+
+function pfRender(){setTimeout(()=>pfBuys(PFCUR),0);
  pfInit();
  const PF=pfData();
  if(!PFLIVE0){PFLIVE0=true;const named=PF.T.indexOf('PMTraderAdam'),ti=named>=0?named:0;if(PF.T.length){const sel=document.getElementById('pfsel');if(sel)sel.value=String(ti);pfLoadTracked(ti);return}}
@@ -1548,6 +1578,7 @@ function pfRender(){
   '</div></div>'+
   '<div class="xc"><div class="xh"><div class="xi">'+XIC.grid+'</div><span class="xt">Topics</span><span class="xs">Where their money is · click one to filter</span>'+(PFTOP?'<div class="xa"><button type="button" class="chip" data-pfall>Show all</button></div>':'')+'</div>'+
   '<div class="topics">'+G.map(g=>'<button type="button" class="topic'+(g.c==PFTOP?' on':'')+'" data-topic="'+esc(g.c)+'"><span>'+esc(g.c)+'</span><b>'+usdK(g.v)+'</b><small>'+g.a.length+' pos · '+pnlPct(g.v,g.cost)+'</small><div class="tb"><i style="width:'+Math.max(2,tv?g.v/tv*100:0)+'%"></i></div></button>').join('')+'</div></div>'+
+  '<div class="xc" id="pfbuys"><div class="xh"><div class="xi">'+XIC.grid+'</div><span class="xt">Newest buys</span><span class="xs">What they bought most recently</span></div><div class="pfb-body"><div class="pfb-empty">Loading recent buys…</div></div></div>'+
   '<div class="pfleg"><span><i class="o"></i>Price they paid</span><span><i class="f"></i>Price now (going their way)</span><span><i class="f r"></i>Price now (going against them)</span><span>Line = 0¢ to 100¢</span><span>Bar = % of portfolio (positions + cash)</span></div>'+
   shown.map(g=>'<div class="xc"><div class="xh" style="margin-bottom:8px"><div class="xi">'+esc((String(g.c).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</div><span class="xt">'+esc(g.c)+'</span><span class="xs">'+g.a.length+' position'+(g.a.length==1?'':'s')+'</span><div class="xa"><span class="xl" style="font-size:13px;color:#ddd">'+usdK(g.v)+'</span><span class="xl">'+pnlPct(g.v,g.cost)+'</span></div></div>'+
    g.a.map(x=>{const img=x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="mph">'+esc((String(x.t).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>';
