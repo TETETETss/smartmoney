@@ -2837,7 +2837,9 @@ function msEntries(m,holders,outs){
  const NOW=[ba>0&&ba<1?ba*100:px[0]*100,bb>0&&bb<1?(1-bb)*100:(px[1]||1-px[0])*100].map(v=>Math.round(v));
  const mono='font-family="ui-monospace,SF Mono,Menlo,Consolas,monospace"',K=v=>v>=1e3?(v/1e3).toFixed(1)+'K':Math.round(v)+'';
  const S=[0,1].map(i=>{const b={};holders.filter(h=>h.smart&&h.side===i&&h.avg>0&&h.size>0).forEach(h=>{const k=Math.max(0,Math.min(100,Math.round(h.avg*100))),o=b[k]||(b[k]={usd:0,ws:[]});o.usd+=h.size*h.avg;o.ws.push([msName(h),h.size*h.avg,h.tracked])});
-  const tot=Object.values(b).reduce((a,o)=>a+o.usd,0),avg=tot?Object.entries(b).reduce((a,[k,o])=>a+k*o.usd,0)/tot:null;return{b,tot,avg}});
+  const hs=holders.filter(h=>h.smart&&h.side===i&&h.avg>0&&h.size>0),tot=Object.values(b).reduce((a,o)=>a+o.usd,0),sh=hs.reduce((a,h)=>a+h.size,0),val=hs.reduce((a,h)=>a+(+h.value||0),0);
+  /* average price paid = total paid / total shares (a dollar-weighted average of prices overstates it) */
+  const avg=sh?tot/sh*100:null;return{b,tot,avg,val}});
  if(!S[0].tot&&!S[1].tot)return '<div class="ms-mut" style="padding:14px 0">No smart money entries in this market yet.</div>';
  const MX=Math.max(1,...S.flatMap(x=>Object.values(x.b).map(o=>o.usd)));
  const row=i=>{const c=i?'#f87171':'#4ade80',{b,tot,avg}=S[i],n=NOW[i],lbl=msEsc(outs[i]||(i?'No':'Yes'));
@@ -2856,7 +2858,7 @@ function msEntries(m,holders,outs){
   s+=`<line x1="${nx}" x2="${nx}" y1="${base-h-6}" y2="${base}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>`;
   s+=`<rect x="${nx-lw/2}" y="${base-h-28}" width="${lw}" height="21" rx="10.5" fill="#161616" stroke="${c}" stroke-width="1.2"/><text x="${nx}" y="${base-h-13.5}" text-anchor="middle" fill="${c}" font-size="12" font-weight="700" ${mono}>now ${n}¢</text>`;
   s+=`<circle cx="${nx}" cy="${base}" r="7" fill="${c}" stroke="#121212" stroke-width="2"/>`;
-  return `<div class="ms-er"><div class="ms-el"><b class="${i?'ms-r':'ms-g'}">${lbl.toUpperCase()}</b><small>$${K(tot)} smart money in</small>${side}</div><svg viewBox="0 0 ${W} ${base+48}">${s}</svg></div>`};
+  return `<div class="ms-er"><div class="ms-el"><b class="${i?'ms-r':'ms-g'}">${lbl.toUpperCase()}</b><small>$${K(tot)} paid · worth $${K(S[i].val)} now</small>${side}</div><svg viewBox="0 0 ${W} ${base+48}">${s}</svg></div>`};
  return row(0)+row(1);
 }
 function msPrice(pr,label){
