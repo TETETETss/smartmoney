@@ -283,5 +283,10 @@
     "address": "0xb37aa8834f9baefc6fb3312f59df8ddf0348f1b1",
     "name": "Raskell",
     "min": 500
+  },
+  {
+    "address": "0x69788e136500902559a2fb21883ab9baacbd08d8",
+    "name": "TruongMyLan",
+    "min": 500
   }
 ]
