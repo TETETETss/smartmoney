@@ -1,0 +1,15 @@
+name: probe
+on:
+  push:
+    branches: [claude-probe]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          A=0xb7ef580a13f0463561170074bece5fb7bbd3812c
+          echo "=== profile"; curl -s "https://gamma-api.polymarket.com/public-profile?address=$A" | jq -c '{name,pseudonym,xUsername,proxyWallet,createdAt}'
+          echo "=== stats"; curl -s "https://data-api.polymarket.com/v2/user-stats?user=$A" | jq -c '.data|{trades,biggest_win,join_date,pnl:.all_time_pnl.economic_pnl,vol:.all_time_pnl.volume}'
+          echo "=== value"; curl -s "https://data-api.polymarket.com/v2/value?user=$A" | jq -c '.data.value'
+          echo "=== positions"; curl -s "https://data-api.polymarket.com/v2/positions?user=$A&limit=200" | jq -c '[.data[]?|.current_value|tonumber?]|{n:length,over500:(map(select(.>=500))|length),over100:(map(select(.>=100))|length)}'
