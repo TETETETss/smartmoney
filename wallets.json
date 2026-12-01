@@ -303,5 +303,10 @@
     "address": "0xd1acd3925d895de9aec98ff95f3a30c5279d08d5",
     "name": "Kickstand7",
     "min": 500
+  },
+  {
+    "address": "0xb7ef580a13f0463561170074bece5fb7bbd3812c",
+    "name": "TimRob",
+    "min": 500
   }
 ]
