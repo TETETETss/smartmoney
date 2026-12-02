@@ -220,6 +220,23 @@ tr.grp .rtk .nw{position:absolute;top:5px;width:10px;height:10px;margin-left:-5p
 tr.grp .rtk .nw.up{background:#4ade80}tr.grp .rtk .nw.dn{background:#f87171}tr.grp .rtk .nw.fl{background:#bbb}
 tr.grp .rtk .lb{position:absolute;top:16px;font:9px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;transform:translateX(-50%);white-space:nowrap}
 tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
+/* entries track: 0-100c scale, bars = money in at each price, avg dot, now pill */
+.et{position:relative;height:96px;margin:2px 14px 0;font:10px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.et .ln{position:absolute;left:0;right:0;top:62px;height:3px;background:#2e2e2e;border-radius:2px}
+.et .tk{position:absolute;top:58px;width:1px;height:11px;background:#3a3a3a}
+.et .tl{position:absolute;top:73px;color:#666;transform:translateX(-50%);white-space:nowrap}
+.et .b{position:absolute;bottom:38px;width:6px;margin-left:-3px;border-radius:2px;background:var(--bc,#4ade80);min-height:3px}
+.et .b:hover{filter:brightness(1.3)}
+.et .seg{position:absolute;top:62px;height:3px;border-radius:2px;opacity:.45}
+.et .seg.up{background:#4ade80}.et .seg.dn{background:#f87171}.et .seg.fl{background:#bbb}
+.et .in{position:absolute;top:56px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;border:2.5px solid #bbb;background:#121212;box-sizing:border-box}
+.et .nw{position:absolute;top:56px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;border:2px solid #121212;box-sizing:border-box}
+.et .nw.up{background:#4ade80}.et .nw.dn{background:#f87171}.et .nw.fl{background:#bbb}
+.et .dl{position:absolute;top:21px;height:35px;border-left:1px dashed #777}
+.et .pill{position:absolute;top:0;padding:2px 8px;border-radius:10px;border:1.5px solid;font-weight:700;font-size:11px;white-space:nowrap;background:#121212}
+.et .pill.up{color:#4ade80;border-color:#4ade80}.et .pill.dn{color:#f87171;border-color:#f87171}.et .pill.fl{color:#ccc;border-color:#888}
+.et .al{position:absolute;top:84px;color:#999;white-space:nowrap}
+.et.sm{height:88px;margin:4px 6px 0}.et.sm .tl{font-size:9px}.et.sm .pill{font-size:10px;padding:1px 6px}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
 th.szh{padding-left:6px!important}td.r:has(.szp){padding-left:4px}.szp.szsy{color:#86c99c}.szp.szsn{color:#d79a9a}.szp.szsx{color:#777}
@@ -1440,7 +1457,7 @@ function render(){const vm=document.getElementById('v-markets');if(vm)vm.classLi
 const allV=m.tr.filter(t=>!t.ex).reduce((q,t)=>q+valOf(t),0)||1;
 const grpHtml=['Yes','No',null].map(sd=>{const g=m.tr.filter(t=>(t.side||null)==sd).sort((x,y)=>(!!x.ex-!!y.ex)||(valOf(y)-valOf(x)));if(!g.length)return '';const h=g.filter(t=>!t.ex),sh=h.reduce((q,t)=>q+t.sh,0),gv=h.reduce((q,t)=>q+valOf(t),0);
   const gavg=sh?h.reduce((q,t)=>q+t.sh*(+t.avg||0),0)/sh:null,gnow=sd=='Yes'?m.ask:sd=='No'&&m.bid!=null?1-m.bid:null;
-  return grpBand(sd,`${h.length} holding`,h.length?gavg:null,gnow,gv,sh,gv/allV)+g.map(row).join('')}).join('');
+  return grpBand(sd,`${h.length} holding`,h.length?gavg:null,gnow,gv,sh,gv/allV,h.map(t=>[t.avg,(+t.sh||0)*(+t.avg||0),t.n]))+g.map(row).join('')}).join('');
  const rows=grpHtml;
  const tots=Object.entries(sides).map(([k,s])=>`<div class="tot muted">${k.toUpperCase()} · total size · avg price<b style="color:#fff">${K(s.sh)} sh @${c(s.ap/s.k)}</b></div>`).join('');
  const lean=m.top=='Yes'?'above':'below';
@@ -1485,9 +1502,23 @@ const rngTrack=(avg,now)=>{if(avg==null||now==null||!isFinite(+avg)||!isFinite(+
 /* trader bar = share of everything they bought that they still hold (100% = never sold) */
 const holdBar=(held,bt,cls)=>{const h=+held||0,b=+bt||0,p=b>0?Math.max(0,Math.min(100,h/b*100)):100;
  return `<span class="pbar ${cls}b" title="${b>0?`Still holding ${K(h)} of ${K(b)} shares bought (${Math.round(p)}%)`:'Still holding everything bought'}"><i style="width:${Math.max(3,Math.round(p))}%"></i></span>`};
-const grpBand=(sd,label,avg,now,val,sh,frac)=>{const g=sd=='Yes'?'gy':sd=='No'?'gn':'gx',cls=sd=='Yes'?'sy':sd=='No'?'sn':'sx';
+/* entries track. bars: [[price 0-1, usd, label]], avg/now 0-1, o.c = bar colour, o.sm compact */
+const entTrack=(bars,avg,now,o)=>{o=o||{};const P=v=>Math.max(0,Math.min(100,+v*100)),cl=v=>Math.max(0,Math.min(100,Math.round(+v*100)));
+ const ok=v=>v!=null&&isFinite(+v)&&+v>0,a=ok(avg)?cl(avg):null,n=now!=null&&isFinite(+now)?cl(now):null;
+ const dir=a==null||n==null?'fl':n>a?'up':n<a?'dn':'fl',E=x=>String(x).replace(/[<>&"]/g,q=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[q]);
+ const at=(x,e)=>{e=e||8;return 'left:'+x+'%;transform:translateX('+(x<e?'-'+Math.round(x/e*50)+'%':x>100-e?'-'+Math.round(100-(100-x)/e*50)+'%':'-50%')+')'};
+ const B={};(bars||[]).forEach(([p,u,l])=>{if(!(+p>0)||!(+u>0))return;const k=cl(p),x=B[k]||(B[k]={u:0,w:[]});x.u+=+u;if(l)x.w.push([l,+u])});
+ const MX=Math.max(1,...Object.values(B).map(x=>x.u)),H=o.sm?26:32,step=o.step||(o.sm?20:10);let s='<div class="ln"></div>';
+ for(let t=0;t<=100;t+=10){s+='<div class="tk" style="left:'+t+'%"></div>';if(t%step==0)s+='<div class="tl" style="'+at(t,4)+'">'+t+'¢</div>'}
+ for(const[k,x]of Object.entries(B)){const tip=k+'¢ · '+usdK(x.u)+(x.w.length?'\n'+x.w.sort((q,r)=>r[1]-q[1]).slice(0,12).map(([l,u])=>l+'  '+usdK(u)).join('\n'):'');
+  s+='<i class="b" style="left:'+k+'%;height:'+Math.max(3,x.u/MX*H).toFixed(1)+'px" title="'+E(tip)+'"></i>'}
+ if(a!=null&&n!=null&&a!=n)s+='<div class="seg '+dir+'" style="left:'+Math.min(a,n)+'%;width:'+Math.abs(a-n)+'%"></div>';
+ if(a!=null)s+='<div class="in" style="left:'+a+'%" title="Average price paid '+a+'¢"></div><div class="al" style="'+at(a)+'">avg '+a+'¢</div>';
+ if(n!=null)s+='<div class="dl" style="left:'+n+'%"></div><div class="pill '+dir+'" style="'+at(n,12)+'">now '+n+'¢</div><div class="nw '+dir+'" style="left:'+n+'%"></div>';
+ return '<div class="et'+(o.sm?' sm':'')+'" style="--bc:'+(o.c||'#4ade80')+'">'+s+'</div>'};
+const grpBand=(sd,label,avg,now,val,sh,frac,bars)=>{const g=sd=='Yes'?'gy':sd=='No'?'gn':'gx',cls=sd=='Yes'?'sy':sd=='No'?'sn':'sx';
  return `<tr class="grp ${g}"><td colspan="6"><div class="gtop"><span class="side ${cls}">${sd?String(sd).toUpperCase():'OTHER'}</span><span class="gc">${label}</span>`+
-  `<span class="gsz" title="${Math.round((frac||0)*100)}% of the smart money in this market"><b>${usdK(val)}</b><small>${K(sh)} shares</small></span></div>${rngTrack(avg,now)}</td></tr>`};
+  `<span class="gsz" title="${Math.round((frac||0)*100)}% of the smart money in this market"><b>${usdK(val)}</b><small>${K(sh)} shares</small></span></div>${bars?entTrack(bars,avg,now,{sm:1,c:sd=='No'?'#f87171':'#4ade80'}):rngTrack(avg,now)}</td></tr>`};
 
 /* ---------- Mentions: open Polymarket markets with "say" in the question ---------- */
 let MN=null,MNF='all',MNQ='';
@@ -1695,7 +1726,7 @@ async function pfReload(){
 /* Newest buys: the wallet's latest BUY trades, merged per market + side */
 const PFB={};let PFBN=8;
 async function pfBuys(P){if(!P||!P.addr)return;const a=P.addr.toLowerCase();
- if(!(a in PFB)){try{const j=await jget('activity',{user:a,type:'TRADE',limit:200});PFB[a]=(j&&j.data)||(Array.isArray(j)?j:[])}catch(e){PFB[a]=null}}
+ if(!(a in PFB)){try{const j=await jget('activity',{user:a,type:'TRADE',limit:200});PFB[a]=(j&&j.data)||(Array.isArray(j)?j:[])}catch(e){PFB[a]=null}if(PFCUR===P&&PFB[a]&&PFB[a].length){pfRender();return}}
  if(PFCUR!==P)return;const rows=PFB[a];
  {const bb=document.getElementById('pfnewb'),ss=document.getElementById('pfnews');if(bb){const buys=(rows||[]).filter(t=>String(t.side).toUpperCase()==='BUY'),mk=new Set(buys.map(t=>(t.condition_id||t.conditionId||t.title)+'|'+t.outcome)),last=Math.max(0,...buys.map(t=>+t.timestamp||0)),d=Date.now()/1000-last;
   bb.textContent=rows?mk.size+' market'+(mk.size==1?'':'s'):'—';if(ss)ss.textContent=rows?(last?'latest '+(d<3600?Math.max(1,Math.round(d/60))+'m':d<86400?Math.round(d/3600)+'h':Math.round(d/86400)+'d')+' ago':'no recent buys'):'could not load'}}
@@ -1739,14 +1770,11 @@ function pfRender(){setTimeout(()=>pfBuys(PFCUR),0);
  const G=Object.entries(groups).map(([c,a])=>({c,a:a.sort((x,y)=>(+y.val||0)-(+x.val||0)),v:a.reduce((s,x)=>s+(+x.val||0),0),cost:a.reduce((s,x)=>s+x.cost,0)})).sort((a,b)=>b.v-a.v);
  if(PFTOP&&PFTOP!=='__new'&&!groups[PFTOP]) PFTOP=null;
  const d=s=>{if(!s) return '—';const x=new Date(s);return isNaN(x)?s:x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'})};
- const track=x=>{const a=Math.max(0,Math.min(100,Math.round((+x.avg||0)*100))),n=Math.max(0,Math.min(100,Math.round((+x.now||0)*100))),dir=n>a?'up':n<a?'dn':'fl';
-  const lo=Math.min(a,n),hi=Math.max(a,n),close=Math.abs(a-n)<12;
-  return '<div class="track" title="Paid '+a+'¢ · now '+n+'¢ (0–100¢ scale)"><div class="ln"></div>'+[0,25,50,75,100].map(t=>'<div class="tk" style="left:'+t+'%"></div>').join('')+
-   (dir!='fl'?'<div class="seg '+dir+'" style="left:'+lo+'%;width:'+(hi-lo)+'%"></div>':'')+
-   '<div class="in" style="left:'+a+'%"></div><div class="nw '+dir+'" style="left:'+n+'%"></div>'+
-   (dir=='fl'?'<div class="lb" style="left:'+a+'%">in '+a+'¢</div>':(function(){const L=a<n?['in',a,'']:['now',n,' n'],R=a<n?['now',n,' n']:['in',a,''];
-    return close?'<div class="lb'+L[2]+'" style="left:'+L[1]+'%;transform:translateX(calc(-100% - 6px))">'+L[0]+' '+L[1]+'¢</div><div class="lb'+R[2]+'" style="left:'+R[1]+'%;transform:translateX(6px)">'+R[0]+' '+R[1]+'¢</div>'
-     :'<div class="lb'+L[2]+'" style="left:'+L[1]+'%">'+L[0]+' '+L[1]+'¢</div><div class="lb'+R[2]+'" style="left:'+R[1]+'%">'+R[0]+' '+R[1]+'¢</div>'})())+'</div>'};
+ const BUYS=(PFB[(P.addr||'').toLowerCase()]||[]).filter(t=>String(t.side).toUpperCase()==='BUY');
+ const gk=(o,...k)=>{for(const q of k)if(o&&o[q]!=null&&o[q]!=='')return o[q]};
+ const track=x=>{const mine=BUYS.filter(t=>{const cid=gk(t,'condition_id','conditionId');return (x.cid&&cid?cid===x.cid:gk(t,'title')===x.t)&&String(gk(t,'outcome')||'').toUpperCase()===String(x.side).toUpperCase()});
+  const bars=mine.length?mine.map(t=>{const sz=+gk(t,'size')||0,pr=+gk(t,'price')||0,ts=+gk(t,'timestamp')||0;return [pr,+gk(t,'usdc_size','usdcSize')||sz*pr,(ts?new Date(ts*1e3).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+' · '+K(sz)+' sh']}):[[+x.avg||0,(+x.sh||0)*(+x.avg||0),'avg entry (older buys not loaded)']];
+  return entTrack(bars,+x.avg||null,x.now==null?null:+x.now,{step:20,c:String(x.side).toUpperCase()=='NO'?'#f87171':'#4ade80'})};
  const name=P.name||'Wallet';
  const link=P.addr?'<a href="https://polymarket.com/profile/'+P.addr+'" target="_blank" rel="noopener">'+P.addr.slice(0,6)+'…'+P.addr.slice(-4)+' ↗</a>':'';
  const L1=esc((String(name).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase());
@@ -1830,7 +1858,7 @@ function ifRender(){const MIN_IN=2000;const esc=s=>String(s==null?'':s).replace(
   const box=(sd,cls,usd,avg)=>`<div class="sp ${cls}${usd>0?'':' off'}"><span class="spl">${sd}</span><div class="v mu">${usd>0&&avg!=null?c(avg)+'¢':'—'}</div><small>${usdK(usd)} value</small></div>`;
   const grp=sd=>{const g=m.tr.filter(t=>t.out==sd).sort((a,b)=>b.usd-a.usd);if(!g.length)return '';
    const sh=g.reduce((a,t)=>a+(+t.sh||0),0), cls=sd=='Yes'?'sy':'sn', gu=g.reduce((a,t)=>a+(+t.usd||0),0), allU=m.tr.reduce((a,t)=>a+(+t.usd||0),0)||1;
-   return grpBand(sd,`${g.length} buying`,sh?gu/sh:null,m.px==null?null:(sd=='Yes'?m.px:1-m.px),gu,sh,gu/allU)+
+   return grpBand(sd,`${g.length} buying`,sh?gu/sh:null,m.px==null?null:(sd=='Yes'?m.px:1-m.px),gu,sh,gu/allU,g.map(t=>[t.avg,+t.usd||0,t.n]))+
     g.map(t=>`<tr><td class="tn"><div class="tw">${avImg(t.n)}<div><a class="tlk" href="https://polymarket.com/@${encodeURIComponent(t.n)}" target="_blank" rel="noopener">${esc(t.n)}</a>${waBtn(t.n)}${holdBar(t.hd!=null?t.hd:t.sh,t.bt,cls)}</div></div></td><td class="r">${usdK(t.usd)}</td><td class="r">${K(t.sh||0)}</td><td class="r">${t.avg==null?'—':'@'+c(t.avg)}</td><td class="r">${sizeCell(t.n,(+t.sh>0&&m.px!=null)?(+t.sh)*(t.out=='Yes'?m.px:1-m.px):+t.usd,cls)}</td><td class="r">${m.px==null||!(+t.sh>0)||!(+t.avg>0)?'—':pnlPct((+t.sh)*(t.out=='Yes'?m.px:1-m.px),(+t.sh)*(+t.avg))}</td></tr>`).join('')};
   const img=m.img?`<img class="mimg" src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mimg"></span>`;
   return `<div class="card"><div class="ct"><div class="tl">${img}<a class="ttl" data-cid="${esc(m.cid||'')}" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.t)}</a><div class="ifx"><b>${usdK(m.net)}</b><span>Total in · 24h</span>${i==0?'<span class="ifhot">HOTTEST</span>':''}</div></div></div><div class="stats"><div class="st"><label>TRADERS</label><div class="v">${names.size}<span class="unit">Smart Traders</span><small style="flex-basis:100%"><span class="badge ${lead=='Yes'?'yes':'no'}">${onLead.size}/${names.size} ${lead.toUpperCase()}</span></small></div></div><div class="st"><label>AVG ENTRY</label><div class="split">${box('YES','spy',m.y,m.yavg)}${box('NO','spn',m.n,m.navg)}</div></div><div class="st"><label>NOW</label>${now}</div></div><table><tbody><tr><th>Trader</th><th class="r">Value</th><th class="r">Size</th><th class="r">Avg</th><th class="r szh" title="% of the trader's portfolio (open positions + stablecoin cash) in this market">Size %</th><th class="r">PnL</th></tr>${grp(lead)}${grp(lead=='Yes'?'No':'Yes')}</tbody></table></div>`}).join('');
@@ -1853,7 +1881,7 @@ function wkRender(){const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&
   const grp=sd=>{const g=m.tr.filter(t=>t.side==sd).sort((a,b)=>(+b.val||0)-(+a.val||0));if(!g.length)return '';
    const sh=g.reduce((a,t)=>a+(+t.sh||0),0), cls=sd=='Yes'?'sy':'sn', gv=g.reduce((a,t)=>a+(+t.val||0),0), allW=m.tr.reduce((a,t)=>a+(+t.val||0),0)||1;
    const gavg=sh?g.reduce((a,t)=>a+(+t.sh||0)*(+t.avg||0),0)/sh:null;
-   return grpBand(sd,`${g.length} new`,gavg,m.ask==null?null:(sd=='Yes'?m.ask:1-m.ask),gv,sh,gv/allW)+
+   return grpBand(sd,`${g.length} new`,gavg,m.ask==null?null:(sd=='Yes'?m.ask:1-m.ask),gv,sh,gv/allW,g.map(t=>[t.avg,(+t.sh||0)*(+t.avg||0),t.n]))+
     g.map(t=>`<tr><td class="tn"><div class="tw">${avImg(t.n)}<div><a class="tlk" href="https://polymarket.com/@${encodeURIComponent(t.n)}" target="_blank" rel="noopener">${esc(t.n)}</a>${waBtn(t.n)}<span class="wkago">${feAgo(t.fe)}</span>${holdBar(t.sh,t.bt,cls)}</div></div></td><td class="r">${usdK(t.val)}</td><td class="r">${K(t.sh||0)}</td><td class="r">${t.avg==null?'—':'@'+c(t.avg)}</td><td class="r">${sizeCell(t.n,+t.val,cls)}</td><td class="r">${m.ask==null||!(+t.sh>0)||!(+t.avg>0)?'—':pnlPct((+t.sh)*(t.side=='Yes'?m.ask:1-m.ask),(+t.sh)*(+t.avg))}</td></tr>`).join('')};
   const img=m.img?`<img class="mimg" src="${esc(m.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="mimg"></span>`;
   return `<div class="card"><div class="ct"><div class="tl">${img}<a class="ttl" data-cid="${esc(m.cid||'')}" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.t)}</a><div class="ifx"><b>${m.names}</b><span>New traders · 7d</span>${i==0?'<span class="ifhot">MOST JOINED</span>':''}</div></div></div><div class="stats"><div class="st"><label>TRADERS</label><div class="v">${m.names}<span class="unit">Smart Traders</span><small style="flex-basis:100%"><span class="badge ${lead=='Yes'?'yes':'no'}">${new Set((lead=='Yes'?ys:ns).map(t=>t.n)).size}/${m.names} ${lead.toUpperCase()}</span></small></div></div><div class="st"><label>AVG ENTRY</label><div class="split">${box('YES','spy',ys)}${box('NO','spn',ns)}</div></div><div class="st"><label>NOW</label>${now}</div></div><table><tbody><tr><th>Trader</th><th class="r">Value</th><th class="r">Size</th><th class="r">Avg</th><th class="r szh" title="% of the trader's portfolio (open positions + stablecoin cash) in this market">Size %</th><th class="r">PnL</th></tr>${grp(lead)}${grp(lead=='Yes'?'No':'Yes')}</tbody></table></div>`}).join('');
