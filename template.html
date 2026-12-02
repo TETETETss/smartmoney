@@ -236,6 +236,7 @@ tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
 .et .pill{position:absolute;top:0;padding:2px 8px;border-radius:10px;border:1.5px solid;font-weight:700;font-size:11px;white-space:nowrap;background:#121212}
 .et .pill.up{color:#4ade80;border-color:#4ade80}.et .pill.dn{color:#f87171;border-color:#f87171}.et .pill.fl{color:#ccc;border-color:#888}
 .et .al{position:absolute;top:84px;color:#999;white-space:nowrap}
+.et .pill .pc{font-weight:400;opacity:.85}
 .et.sm{height:88px;margin:4px 6px 0}.et.sm .tl{font-size:9px}.et.sm .pill{font-size:10px;padding:1px 6px}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
@@ -1520,7 +1521,7 @@ const entTrack=(bars,avg,now,o)=>{o=o||{};const P=v=>Math.max(0,Math.min(100,+v*
   s+='<i class="b" style="left:'+k+'%;height:'+Math.max(3,x.u/MX*H).toFixed(1)+'px" title="'+E(tip)+'"></i>'}
  if(a!=null&&n!=null&&a!=n)s+='<div class="seg '+dir+'" style="left:'+Math.min(a,n)+'%;width:'+Math.abs(a-n)+'%"></div>';
  if(a!=null)s+='<div class="in" style="left:'+a+'%" title="Average price paid '+a+'¢"></div><div class="al" style="'+at(a)+'">avg '+a+'¢</div>';
- if(n!=null)s+='<div class="dl" style="left:'+n+'%"></div><div class="pill '+dir+'" style="'+at(n,12)+'">now '+n+'¢</div><div class="nw '+dir+'" style="left:'+n+'%"></div>';
+ if(n!=null)s+='<div class="dl" style="left:'+n+'%"></div><div class="pill '+dir+'" style="'+at(n,14)+'">now '+n+'¢'+(a!=null&&a>0?' <span class="pc">'+((n-a)/a*100>=0?'+':'−')+Math.abs(Math.round((n-a)/a*100))+'%</span>':'')+'</div><div class="nw '+dir+'" style="left:'+n+'%"></div>';
  return '<div class="et'+(o.sm?' sm':'')+'" style="--bc:'+(o.c||'#4ade80')+'">'+s+'</div>'};
 const grpBand=(sd,label,avg,now,val,sh,frac,bars)=>{const g=sd=='Yes'?'gy':sd=='No'?'gn':'gx',cls=sd=='Yes'?'sy':sd=='No'?'sn':'sx';
  return `<tr class="grp ${g}"><td colspan="6"><div class="gtop"><span class="side ${cls}">${sd?String(sd).toUpperCase():'OTHER'}</span><span class="gc">${label}</span>`+
