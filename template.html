@@ -994,7 +994,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .ms-trk .lb{position:absolute;top:17px;font:10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;transform:translateX(-50%);white-space:nowrap}.ms-trk .lb.n,.ms-trk .lb b{color:#fff;font-weight:400}
 
 .osm{margin-top:-2px}.osm-b{width:100%;text-align:left;background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.22);color:#facc15;border-radius:10px;padding:9px 12px;font:13px inherit;cursor:pointer}.osm-b:hover{background:rgba(250,204,21,.12)}
-.osm-l{display:none;margin-top:8px}.osm.open .osm-l{display:block}.osm-m{color:#888;font-size:12px;padding:6px 2px}
+.osm-l{display:none;margin-top:8px}.osm tr.osm-g td{padding:10px 6px 6px;font-size:12px;color:#ccc;border-top:0}.osm tr.osm-g.gy td{background:rgba(74,222,128,.06)}.osm tr.osm-g.gn td{background:rgba(248,113,113,.06)}.osm.open .osm-l{display:block}.osm-m{color:#888;font-size:12px;padding:6px 2px}
 .osm table{font-size:12px}.osm td,.osm th{padding:6px 4px}.osm-n a{color:#ddd;max-width:110px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.osm .pnlp{color:#4ade80}.osm .pnln{color:#f87171}
 #v-hltop .hl-wrap{padding:0 36px 60px}@media(max-width:900px){#v-hltop .hl-wrap{padding:0 12px 40px}}
 #v-hltop .hl-bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
@@ -1540,14 +1540,18 @@ async function osmLoad(btn,mi){const box=btn.parentElement,list=box.querySelecto
    const hs=d.holders.filter(h=>h.smart&&!h.tracked&&h.value>=10).sort((a,b)=>b.value-a.value);OSM[m.url]={hs,outs}}
   catch(e){OSM[m.url]={err:1}}}
  osmDraw(box,m)}
+/* YES group then NO group, each sorted by position size ($ value), up to 25 per side */
+function osmGroups(r){const out=[];[0,1].forEach(i=>{const g=r.hs.filter(h=>h.side===i).sort((a,b)=>b.value-a.value);if(!g.length)return;const lbl=String(r.outs[i]||(i?'No':'Yes')).toUpperCase(),tot=g.reduce((a,h)=>a+(+h.value||0),0);
+ out.push({hdr:'<tr class="osm-g '+(i?'gn':'gy')+'"><td colspan="6"><span class="side '+(i?'sn':'sy')+'">'+lbl.replace(/[<>&]/g,'')+'</span> '+g.length+' wallet'+(g.length==1?'':'s')+' · '+usdK(tot)+'</td></tr>'});
+ g.slice(0,25).forEach(h=>out.push(h));if(g.length>25)out.push({hdr:'<tr><td colspan="6" class="osm-m">+ '+(g.length-25)+' more on '+lbl.replace(/[<>&]/g,'')+'</td></tr>'})});return out}
 function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=box.querySelector('.osm-b');if(!r||r.busy)return;
  if(r.err){list.innerHTML='<div class="osm-m">Could not load holders for this market (Polymarket data needs your VPN on).</div>';OSM[m.url]=null;return}
  const n=r.hs.length;btn.innerHTML='◆ '+n+' smart wallet'+(n==1?'':'s')+' outside your list <span class="muted">'+(box.classList.contains('open')?'▴':'▾')+'</span>';
  if(!n){list.innerHTML='<div class="osm-m">No other smart wallets hold this market right now.</div>';return}
  const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
- list.innerHTML='<table><tr><th>Trader</th><th>Side</th><th class="r">Value</th><th class="r">Avg</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+r.hs.slice(0,25).map(h=>{const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
+ list.innerHTML='<table><tr><th>Trader</th><th>Side</th><th class="r">Value</th><th class="r">Avg</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+osmGroups(r).map(h=>{if(h.hdr)return h.hdr;const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
   return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td><span class="side '+cls+'">'+E(String(sd).toUpperCase())+'</span></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td>'+
-   (()=>{const pv=h.mpnl!=null?h.mpnl:(h.avg&&h.size?h.value-h.avg*h.size:null);return '<td class="r '+(pv==null?'':pv>=0?'pnlp':'pnln')+'" title="'+(h.ppct==null?'':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'">'+(pv==null?'—':(pv>=0?'+':'−')+usdK(Math.abs(pv)))+'</td>'})()+'<td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+(n>25?'<div class="osm-m">+ '+(n-25)+' more in Market Analysis</div>':'')}
+   (()=>{const pv=h.mpnl!=null?h.mpnl:(h.avg&&h.size?h.value-h.avg*h.size:null);return '<td class="r '+(pv==null?'':pv>=0?'pnlp':'pnln')+'" title="'+(h.ppct==null?'':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'">'+(pv==null?'—':(pv>=0?'+':'−')+usdK(Math.abs(pv)))+'</td>'})()+'<td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+''}
 
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
