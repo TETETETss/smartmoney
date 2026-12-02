@@ -3063,15 +3063,15 @@ function msEntries(m,holders,outs){
   let side='';
   if(avg!=null){const up=n>=avg,mc=up?'#4ade80':'#f87171',a=X(avg),bx=X(n),pc=(n-avg)/avg*100;
    s+=`<line x1="${Math.min(a,bx)}" x2="${Math.max(a,bx)}" y1="${base}" y2="${base}" stroke="${mc}" stroke-width="3" stroke-linecap="round" opacity=".4"/>`;
-   {const t=(pc>=0?'+':'')+Math.round(pc)+'%',bw2=t.length*7.4+16,d2=Math.abs(bx-a),px2=d2>=150?(a+bx)/2:d2>=75?bx:a+(bx>=a?1:-1)*(34+bw2/2+8),cx2=Math.max(pl+bw2/2,Math.min(W-pr-bw2/2,px2));
+   {const t=(pc>=0?'+':'')+Math.round(pc)+'%',bw2=t.length*7.4+16,d2=Math.abs(bx-a),px2=(a+bx)/2,cx2=Math.max(pl+bw2/2,Math.min(W-pr-bw2/2,px2));
     s+=`<rect x="${cx2-bw2/2}" y="${base+29}" width="${bw2}" height="20" rx="6" fill="${up?'rgba(74,222,128,.12)':'rgba(248,113,113,.12)'}" stroke="${mc}" stroke-opacity=".55"/><text x="${cx2}" y="${base+43}" text-anchor="middle" fill="${mc}" font-size="12" font-weight="700" ${mono}>${t}</text>`}
-   s+=`<circle cx="${a}" cy="${base}" r="6" fill="#121212" stroke="#bbb" stroke-width="2.5"/><text x="${a}" y="${base+40}" text-anchor="middle" fill="#999" font-size="11" ${mono}>avg ${Math.round(avg)}¢</text>`;
+   s+=`<circle cx="${a}" cy="${base}" r="6" fill="#121212" stroke="#bbb" stroke-width="2.5"/><text x="${a}" y="${Math.abs(bx-a)<110?base+66:base+40}" text-anchor="middle" fill="#999" font-size="11" ${mono}>avg ${Math.round(avg)}¢</text>`;
    side=`<span class="pc ${up?'ms-g':'ms-r'}">${pc>=0?'+':''}${Math.round(pc)}%</span><small>${n-avg>=0?'+':''}${Math.round(n-avg)}¢ since avg</small>`}
   const nx=X(n),lw=70;
   s+=`<line x1="${nx}" x2="${nx}" y1="${base-h-6}" y2="${base}" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>`;
   s+=`<rect x="${nx-lw/2}" y="${base-h-28}" width="${lw}" height="21" rx="10.5" fill="#161616" stroke="${c}" stroke-width="1.2"/><text x="${nx}" y="${base-h-13.5}" text-anchor="middle" fill="${c}" font-size="12" font-weight="700" ${mono}>now ${n}¢</text>`;
   s+=`<circle cx="${nx}" cy="${base}" r="7" fill="${c}" stroke="#121212" stroke-width="2"/>`;
-  return `<div class="ms-er"><div class="ms-el"><b class="${i?'ms-r':'ms-g'}">${lbl.toUpperCase()}</b><small>$${K(tot)} paid · worth $${K(S[i].val)} now</small>${side}</div><svg viewBox="0 0 ${W} ${base+56}">${s}</svg></div>`};
+  return `<div class="ms-er"><div class="ms-el"><b class="${i?'ms-r':'ms-g'}">${lbl.toUpperCase()}</b><small>$${K(tot)} paid · worth $${K(S[i].val)} now</small>${side}</div><svg viewBox="0 0 ${W} ${base+72}">${s}</svg></div>`};
  return row(0)+row(1);
 }
 function msPrice(pr,label){
