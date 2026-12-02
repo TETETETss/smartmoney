@@ -1266,7 +1266,8 @@ const sm=`<svg width="18" height="18" viewBox="-11 -11 22 22"><g stroke="#fff" s
 const K=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'K':Math.round(n)+'';
 const usdK=n=>'$'+(n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1)+'K':Math.round(+n||0));
 const pnl=v=>{if(v==null||!isFinite(+v))return '—';const n=+v,s=Math.abs(n).toFixed(1);return `<span class="pp ${n>=0?'g':'rd'}">${n>=0?'+':'−'}${s}%</span>`};
-const pnlPct=(cur,cost)=>cur==null||!(+cost>0)||!isFinite(+cur)?'—':pnl(((+cur)-(+cost))/(+cost)*100);
+const pnlD=(d,pc)=>{if(d==null||!isFinite(+d))return '—';const n=+d,a=Math.abs(n);return `<span class="pp ${n>=0?'g':'rd'}"${pc!=null&&isFinite(pc)?` title="${pc>=0?'+':'−'}${Math.abs(pc).toFixed(1)}%"`:''}>${n>=0?'+':'−'}${usdK(a)}</span>`};
+const pnlPct=(cur,cost)=>cur==null||!(+cost>0)||!isFinite(+cur)?'—':pnlD((+cur)-(+cost),((+cur)-(+cost))/(+cost)*100);
 const c=p=>Math.round(p*100);
 let AV=/*__AV_S__*/__AVATARS__/*__AV_E__*/;
 function waBtn(n){return `<button type="button" class="wa-go" title="Wallet lookup" onclick="openWallet('${encodeURIComponent(n||'')}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>`}
@@ -1468,7 +1469,7 @@ function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=
  const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
  list.innerHTML='<table><tr><th>Trader</th><th>Side</th><th class="r">Value</th><th class="r">Avg</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+r.hs.slice(0,25).map(h=>{const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
   return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td><span class="side '+cls+'">'+E(String(sd).toUpperCase())+'</span></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td>'+
-   '<td class="r '+(h.ppct==null?'':h.ppct>=0?'pnlp':'pnln')+'">'+(h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'</td><td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+(n>25?'<div class="osm-m">+ '+(n-25)+' more in Market Analysis</div>':'')}
+   (()=>{const pv=h.mpnl!=null?h.mpnl:(h.avg&&h.size?h.value-h.avg*h.size:null);return '<td class="r '+(pv==null?'':pv>=0?'pnlp':'pnln')+'" title="'+(h.ppct==null?'':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'">'+(pv==null?'—':(pv>=0?'+':'−')+usdK(Math.abs(pv)))+'</td>'})()+'<td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+(n>25?'<div class="osm-m">+ '+(n-25)+' more in Market Analysis</div>':'')}
 
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
@@ -1635,7 +1636,7 @@ async function pfBuys(P){if(!P||!P.addr)return;const a=P.addr.toLowerCase();
   return '<div class="prow"><div class="pmk">'+(e.icon?'<img src="'+E(e.icon)+'" loading="lazy" alt="" referrerpolicy="no-referrer">':'<span class="mph">'+E((String(e.t).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>')+'<div><a class="tlk" data-cid="'+E(e.cid)+'" href="https://polymarket.com/event/'+E(e.slug)+'" target="_blank" rel="noopener">'+E(e.t)+'</a>'+
    '<small><span class="side '+cls+'">'+E(sd||'—')+'</span> · '+e.n+' buy'+(e.n>1?'s':'')+' · <b class="pfb-t">'+ago(e.last)+'</b>'+(p?'':' · <span class="pfb-x">no longer held</span>')+'</small></div></div>'+trk+
    '<div class="psz"><b>'+usdK(e.usd)+'</b><small>'+K(e.sh)+' shares</small>'+(PV>0?'<div class="szr"><div class="sb"><i style="width:'+Math.max(2,Math.min(100,e.usd/PV*100))+'%"></i></div><span>'+(e.usd/PV*100<10?(e.usd/PV*100).toFixed(1):Math.round(e.usd/PV*100))+'%</span></div>':'')+'</div>'+
-   '<div class="ppl"><b class="'+(pl==null?'':pl>=0?'ok':'bad')+'">'+(pl==null?'—':(pl>=0?'+':'')+pl.toFixed(1)+'%')+'</b><small>'+(pl==null?'':'since buy')+'</small></div></div>'}).join('')+
+   '<div class="ppl"><b class="'+(pl==null?'':pl>=0?'ok':'bad')+'" title="'+(pl==null?'':(pl>=0?'+':'')+pl.toFixed(1)+'%')+'">'+(pl==null?'—':((nw-avg)*e.sh>=0?'+':'−')+usdK(Math.abs((nw-avg)*e.sh)))+'</b><small>'+(pl==null?'':'since buy')+'</small></div></div>'}).join('')+
   (L.length>PFBN?'<button type="button" class="pfb-more">Show more ('+(L.length-PFBN)+')</button>':'');
 }
 document.addEventListener('click',e=>{if(e.target.closest('.pfb-more')){PFBN+=8;pfBuys(PFCUR)}});
