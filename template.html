@@ -1143,6 +1143,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .sc-c svg{width:100%;height:80px;display:block}.sc-m{display:flex;justify-content:space-between;color:#777;font:11px ui-monospace,monospace;margin-top:6px}
 .sc-empty{color:#777;padding:30px 0}.sc-foot{color:#666;font-size:12px;line-height:1.6;margin-top:22px;max-width:900px}.sc-foot b{color:#999;font-weight:500}
 .sc-more{margin:18px auto 0;display:block;background:#151515;border:1px solid #2a2a2a;color:#ccc;border-radius:999px;padding:9px 18px;cursor:pointer}
+tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!important}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -1412,7 +1413,7 @@ function hideM(i,on){const u=D[i].url;on?HID.add(u):HID.delete(u);saveH();render
 function chipsR(){const nh=D.filter(m=>HID.has(m.url)).length;chips.innerHTML=cats.map(x=>`<button class="chip ${x==F?'on':''}" onclick="F='${x}';render()">${x}</button>`).join('')+(nh&&!SV?`<button class="chip hidc ${SHOWH?'on':''}" onclick="SHOWH=!SHOWH;render()">${SHOWH?'Hide hidden':'Show hidden'} (${nh})</button>`:'')}
 function prepMarkets(){DS.forEach(m=>{const yes=m.top=='Yes',now=yes?m.ask:1-m.bid,h=m.tr.filter(t=>!t.ex&&t.side==m.top);m.cav=h.length?h.reduce((a,t)=>a+t.avg,0)/h.length:0;m.gap=Math.abs(now-m.cav);m.hc=m.tr.filter(t=>!t.ex).length;m.nw=Math.max(0,...m.tr.map(t=>t.fe||0))})}
 prepMarkets();
-function masonry(el,add){el=el||grid;if(!el)return;
+function masonry(el,add){el=el||grid;if(!el)return;(add||el.querySelectorAll('.card')).forEach(thMoveEl);
  /* measure cards once (one layout pass), then place them by the numbers; reading column heights after each append forced hundreds of layouts */
  let cols=el._cols,H=el._H,cards;
  if(add&&cols&&cols[0]&&cols[0].parentNode===el){cards=add}
@@ -1490,6 +1491,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FOC){FOC=null;grid.querySelectorAll('.card.foc').forEach(x=>x.classList.remove('foc'));focR()}});
 let REVEAL='';
+/* put the column header row right under each YES / NO band instead of once at the top of the table */
+function thMoveEl(card){card.querySelectorAll('table').forEach(t=>{if(t.dataset.thm)return;const g=t.querySelectorAll('tr.grp');if(!g.length)return;const h=[...t.querySelectorAll('tr')].find(r=>r.querySelector('th'));if(!h)return;
+ g.forEach(r=>{const c=h.cloneNode(true);c.classList.add('th2');r.after(c)});h.remove();t.dataset.thm=1})}
 function render(){const vm=document.getElementById('v-markets');if(vm)vm.classList.toggle('booked',!!SV||!!ST);setTimeout(focR);pickD();D.sort(SORTS[SORT][2]);chipsR();headR();const CARDS=D.map((m,i)=>[m,i]).filter(([m])=>{const reveal=!SV&&!ST&&REVEAL&&m.url===REVEAL;return (SORT!='range'||SV||ST||inPrr(m)||reveal)&&(F=='All'||m.cat==F||reveal)&&(qm(m)||reveal)&&(ST?!!STAR[m.url]:SV?!!SAV[m.url]:((!SAV[m.url]&&!STAR[m.url]||reveal)&&(SHOWH||reveal||!HID.has(m.url))))}).map(([m,mi])=>{const hid=HID.has(m.url),sav=!!SAV[m.url],star=!!STAR[m.url];
  const sides={};m.tr.filter(t=>!t.ex).forEach(t=>{const s=sides[t.side]||(sides[t.side]={sh:0,ap:0,k:0});s.sh+=t.sh;s.ap+=t.avg;s.k++});
  const valOf=t=>t.val||t.sh*(t.avg||0),maxV=Math.max(1,...m.tr.filter(t=>!t.ex).map(valOf));
