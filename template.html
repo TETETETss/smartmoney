@@ -996,6 +996,20 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .osm{margin-top:-2px}.osm-b{width:100%;text-align:left;background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.22);color:#facc15;border-radius:10px;padding:9px 12px;font:13px inherit;cursor:pointer}.osm-b:hover{background:rgba(250,204,21,.12)}
 .osm-l{display:none;margin-top:8px}.osm.open .osm-l{display:block}.osm-m{color:#888;font-size:12px;padding:6px 2px}
 .osm table{font-size:12px}.osm td,.osm th{padding:6px 4px}.osm-n a{color:#ddd;max-width:110px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.osm .pnlp{color:#4ade80}.osm .pnln{color:#f87171}
+#v-hltop .hl-wrap{padding:0 36px 60px}@media(max-width:900px){#v-hltop .hl-wrap{padding:0 12px 40px}}
+#v-hltop .hl-bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+#v-hltop .hl-chips{display:flex;gap:8px;flex-wrap:wrap}
+#v-hltop .hl-card{background:#121212;border:1px solid #262626;border-radius:16px;overflow-x:auto}
+#v-hltop table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+#v-hltop th{text-align:right;color:#8a8a8a;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;padding:14px 16px;border-bottom:1px solid #262626;white-space:nowrap}
+#v-hltop th:nth-child(-n+2),#v-hltop td:nth-child(-n+2){text-align:left}
+#v-hltop td{text-align:right;padding:12px 16px;border-bottom:1px solid #1c1c1c;white-space:nowrap;font-variant-numeric:tabular-nums}
+#v-hltop tr:last-child td{border-bottom:0}#v-hltop tbody tr:hover td{background:#171717}
+#v-hltop .rk{color:#666;width:36px}
+#v-hltop .wa{color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}#v-hltop .wa:hover{text-decoration:underline}
+#v-hltop .g{color:#4ade80}#v-hltop .r{color:#f87171}#v-hltop .mu{color:#8a8a8a}
+#v-hltop .hl-empty{padding:40px;text-align:center;color:#8a8a8a;background:#121212;border:1px solid #262626;border-radius:16px}
+#v-hltop .hl-note{font-size:12px;color:#666;margin-top:12px;line-height:1.6}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -1011,6 +1025,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
    <a class="nv" data-v="wallet" onclick="view('wallet')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></em>Wallet Lookup</a>
    <a class="nv" data-v="signals" onclick="view('signals')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="14" cy="9" r="2.2"/><circle cx="18" cy="6" r="1.2"/></svg></em>Signals</a>
    <a class="nv" data-v="strength" onclick="view('strength')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h7M14 12h7"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M12 6v12"/></svg></em>Market Analysis</a>
+   <a class="nv" data-v="hltop" onclick="view('hltop')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></em>HL Top Traders</a>
    <a class="nv" data-v="live" onclick="view('live')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></em>Live Trades</a>
    <a class="nv" data-v="inflows" onclick="view('inflows')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></em>Money Flow</a>
    <a class="nv" data-v="mentions" onclick="view('mentions')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></em>Mentions<span class="savn mnew" id="mnn" style="display:none"></span></a>
@@ -1081,6 +1096,19 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
      <span id="pcupd"></span><button id="pcref" type="button">Refresh</button>
     </div>
     <div id="pcout"></div>
+   </div>
+  </div>
+
+  <div class="v" id="v-hltop" style="display:none">
+   <div class="hero"><div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px" id="hlline">HYPERLIQUID PREDICTION MARKETS</div>
+    <h2>HL Top Traders</h2>
+    <div class="sortnote">Best Hyperliquid outcome traders in each category</div>
+   </div></div>
+   <div class="hl-wrap">
+    <div class="hl-bar"><div class="hl-chips" id="hlcats"></div><div class="hl-chips" id="hlwin"></div></div>
+    <div id="hlout"><div class="hl-empty">Loading…</div></div>
+    <div class="hl-note" id="hlnote"></div>
    </div>
   </div>
 
@@ -1406,7 +1434,7 @@ function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=
   return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td><span class="side '+cls+'">'+E(String(sd).toUpperCase())+'</span></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td>'+
    '<td class="r '+(h.ppct==null?'':h.ppct>=0?'pnlp':'pnln')+'">'+(h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'</td><td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+(n>25?'<div class="osm-m">+ '+(n-25)+' more in Market Analysis</div>':'')}
 
-function view(v){if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
+function view(v){if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='hltop')hlInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
 
 /* Signals + Wallet Analysis. Built from the same open positions as Markets (DS) and traders (TRS).
    A picked wallet is then loaded live from the data API, same as the prototype. */
@@ -3262,4 +3290,25 @@ async function msAnalyzeHL(m){
    const value=size*(side?1-yes:yes),cost=+b.entryNtl>0?+b.entryNtl:null;
    holders.push({w:u,name:u.slice(0,6)+'…'+u.slice(-4),side,size,value,avg:cost?cost/size:null,mpnl:cost?value-cost:null,ppct:cost?(value-cost)/cost*100:null,szp:acct>0?Math.min(100,value/acct*100):null,pnl,smart,tracked:false,link:'https://app.hyperliquid.xyz/explorer/address/'+u})})});
  return{outs:msJ(m.outcomes,['Yes','No']),holders,series:[],price:[],fresh:[]}}
+
+/* HL Top Traders: built by hltop.py in the build, loaded on demand from hltop.json */
+let HLT=null,HLC='Crypto',HLW='30d';
+const HL_CATS=['Crypto','Tradfi','Sports','Economics','Other'],HL_WINS=[['7d','7D'],['30d','30D'],['all','All']];
+function hlMoney(v,sign){v=+v||0;const a=Math.abs(v),s=v<0?'-':(sign&&v>0?'+':'');return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0))}
+async function hlInit(){
+ if(!HLT){try{HLT=await fetch('hltop.json?t='+Date.now()).then(r=>r.ok?r.json():null)}catch(e){HLT=null}}
+ hlRender()}
+function hlRender(){
+ const cats=document.getElementById('hlcats'),wins=document.getElementById('hlwin'),out=document.getElementById('hlout'),note=document.getElementById('hlnote'),line=document.getElementById('hlline');
+ cats.innerHTML=HL_CATS.map(c=>{const n=HLT&&HLT.cats&&HLT.cats[c]?(HLT.cats[c][HLW]||[]).length:0;return`<button class="chip ${c==HLC?'on':''}" onclick="HLC='${c}';hlRender.picked=1;hlRender()">${c}${n?' · '+n:''}</button>`}).join('');
+ wins.innerHTML=HL_WINS.map(([k,l])=>`<button class="chip ${k==HLW?'on':''}" onclick="HLW='${k}';hlRender()">${l}</button>`).join('');
+ if(!HLT||!HLT.cats){out.innerHTML='<div class="hl-empty">The first list is still being built. It appears after the next site update (about 10 minutes).</div>';note.textContent='';return}
+ const ago=Math.max(0,Math.round((Date.now()/1000-(HLT.built||0))/60)),days=Math.max(1,Math.round((Date.now()/1000-(HLT.since||0))/86400));
+ line.textContent=`${(HLT.wallets||0).toLocaleString()} WALLETS SEEN · ${(HLT.read||0).toLocaleString()} CHECKED · UPDATED ${ago<60?ago+' MIN':Math.round(ago/60)+'H'} AGO`;
+ if(!hlRender.picked){const f=HL_CATS.find(c=>((HLT.cats[c]||{})[HLW]||[]).length);if(f&&f!=HLC){HLC=f;hlRender.picked=1;return hlRender()}hlRender.picked=1}
+ const rows=(HLT.cats[HLC]||{})[HLW]||[];
+ out.innerHTML=rows.length?`<div class="hl-card"><table><thead><tr><th>#</th><th>Trader</th><th>PnL</th><th title="PnL ÷ volume traded">Return</th><th title="Settled or closed markets in profit vs loss">Win rate</th><th>Markets</th><th>Volume</th><th title="Value of positions still open">Open now</th></tr></thead><tbody>${rows.map((r,i)=>{const [a,pnl,vol,mk,w,l,op]=r,wr=w+l?Math.round(w/(w+l)*100):null,roi=vol>0?pnl/vol*100:null;
+  return`<tr><td class="rk">${i+1}</td><td><a class="wa" href="https://app.hyperliquid.xyz/explorer/address/${a}" target="_blank" rel="noopener">${a.slice(0,6)}…${a.slice(-4)}</a></td><td class="${pnl>=0?'g':'r'}">${hlMoney(pnl,true)}</td><td class="${roi==null?'mu':roi>=0?'g':'r'}">${roi==null?'—':(roi>=0?'+':'')+roi.toFixed(1)+'%'}</td><td>${wr==null?'<span class="mu">—</span>':wr+'% <span class="mu">('+w+'W '+l+'L)</span>'}</td><td>${mk}</td><td>${hlMoney(vol)}</td><td class="${op?'':'mu'}">${op?hlMoney(op):'—'}</td></tr>`}).join('')}</tbody></table></div>`
+  :`<div class="hl-empty">No ${HLC.toLowerCase()} traders with 3+ markets in this period yet. The list grows as more traders are seen.</div>`;
+ note.textContent=`PnL = realized profit on Hyperliquid outcome markets (closed trades and settlements, after fees) plus open positions at the current price. Hyperliquid has no public trader list, so wallets are collected from the trades feed since ${new Date((HLT.since||0)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})} (${days} day${days==1?'':'s'}); history goes back up to 30 days before a wallet was first seen. Only traders with 3+ markets in the period are shown.`}
 </script></body></html>

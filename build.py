@@ -864,6 +864,10 @@ def main():
         x_index(addrs)
     except Exception as e:
         print('  X index failed', e)
+    try:
+        import hltop; hltop.main()
+    except Exception as e:
+        print('  HL top traders failed', e)
     for m in D: m.pop('tok', None)
     json.dump(RAW, open(os.path.join(HERE, 'raw.json'), 'w', encoding='utf-8'))
     if not ok:
