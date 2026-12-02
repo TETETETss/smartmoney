@@ -868,6 +868,10 @@ def main():
         import hltop; hltop.main()
     except Exception as e:
         print('  HL top traders failed', e)
+    try:
+        import trending; trending.main()
+    except Exception as e:
+        print('  trending failed', e)
     for m in D: m.pop('tok', None)
     json.dump(RAW, open(os.path.join(HERE, 'raw.json'), 'w', encoding='utf-8'))
     if not ok:
