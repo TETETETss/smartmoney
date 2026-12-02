@@ -1087,6 +1087,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 #v-trending .td-nm{font-weight:600;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 #v-trending .td-who:hover .td-nm{text-decoration:underline;text-underline-offset:3px}
 #v-trending .td-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;margin:0 4px 3px 0;background:#1f1f1f;color:#ccc;white-space:nowrap}
+#v-trending .chip.td-tf{display:inline-flex;align-items:center;gap:4px}#v-trending .chip.td-tf .td-tag{margin:0}#v-trending .chip.td-tf.on{box-shadow:0 0 0 1px #fff inset}
 #v-trending .td-tag.Tracked{background:#1b2a1f;color:#4ade80}#v-trending .td-tag.New{background:#2a1a0a;color:#fb923c}
 #v-trending .td-tag.Winner{background:#13233b;color:#60a5fa}#v-trending .td-tag.Whale{background:#1d1b33;color:#a78bfa}
 #v-trending .td-tag.Contrarian,#v-trending .td-tag.Long{background:#2b2410;color:#facc15}
@@ -3409,7 +3410,7 @@ async function msAnalyzeHL(m){
  return{outs:msJ(m.outcomes,['Yes','No']),holders,series:[],price:[],fresh:[]}}
 
 /* Trending: built by trending.py in the build, loaded on demand from trending.json */
-let TDG=null,TDT='markets',TDS='vol',TDC='All',TDOPEN={};
+let TDG=null,TDT='markets',TDS='vol',TDC='All',TDOPEN={},TDTAG='All';
 function tdEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tdM(v,sign){v=+v||0;const a=Math.abs(v),s=v<0?'-':(sign&&v>0?'+':'');return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(0))}
 function tdAv(w,a){const img=w&&w.img,n=(w&&w.n)||a||'?';return img?`<span class="td-av" style="background-image:url('${tdEsc(img)}')"></span>`:`<span class="td-av">${tdEsc(n.replace(/^0x/,'').slice(0,1).toUpperCase())}</span>`}
@@ -3429,7 +3430,10 @@ function tdRender(){
  tabs.innerHTML=[['markets','Markets'],['traders','Traders'],['interesting','Interesting wallets'+(nInt?' · '+nInt:'')]].map(([k,l])=>`<button class="chip ${k==TDT?'on':''}" onclick="TDT='${k}';tdRender()">${l}</button>`).join('');
  sort.innerHTML=TDT=='markets'?[['vol','24h volume'],['hot','Heating up']].map(([k,l])=>`<button class="chip ${k==TDS?'on':''}" onclick="TDS='${k}';tdRender()">${l}</button>`).join(''):'';
  const cl=['All',...[...new Set(EV.map(e=>e.cat))].sort()];if(!cl.includes(TDC))TDC='All';
- cats.innerHTML=TDT=='interesting'?'':cl.map(c=>`<button class="chip ${c==TDC?'on':''}" onclick="TDC='${tdEsc(c)}';tdRender()">${tdEsc(c)}${c=='All'?'':' · '+EV.filter(e=>e.cat==c).length}</button>`).join('');
+ const iw=Object.values(W).filter(w=>w.score>=2),tk=t=>String(t).split(' ')[0],tl=[...new Set(iw.flatMap(w=>(w.tags||[]).map(tk)))].sort((a,b)=>iw.filter(w=>(w.tags||[]).some(t=>tk(t)==b)).length-iw.filter(w=>(w.tags||[]).some(t=>tk(t)==a)).length);
+ if(TDTAG!='All'&&!tl.includes(TDTAG))TDTAG='All';
+ const tlab=k=>{const f=iw.flatMap(w=>w.tags||[]).find(t=>tk(t)==k);return f||k};
+ cats.innerHTML=TDT=='interesting'?['All',...tl].map(k=>`<button class="chip td-tf ${k==TDTAG?'on':''}" onclick="TDTAG=TDTAG=='${tdEsc(k)}'&&'${tdEsc(k)}'!='All'?'All':'${tdEsc(k)}';tdRender()">${k=='All'?'All tags':`<span class="td-tag ${tdEsc(k)}">${tdEsc(tlab(k))}</span>`}<span class="mu"> ${k=='All'?iw.length:iw.filter(w=>(w.tags||[]).some(t=>tk(t)==k)).length}</span></button>`).join(''):cl.map(c=>`<button class="chip ${c==TDC?'on':''}" onclick="TDC='${tdEsc(c)}';tdRender()">${tdEsc(c)}${c=='All'?'':' · '+EV.filter(e=>e.cat==c).length}</button>`).join('');
  const inCat=i=>TDC=='All'||EV[i].cat==TDC;
  if(TDT=='markets'){
   let idx=EV.map((e,i)=>i).filter(inCat);
@@ -3452,7 +3456,7 @@ function tdRender(){
   out.innerHTML=list.length?`<div class="td-card"><table><thead><tr><th>#</th><th class="L">Trader</th><th>Traded 24h</th><th>Events</th><th class="L">Biggest bet</th><th>All-time PnL</th><th>Joined</th><th class="L">Notes</th></tr></thead><tbody>${list.map(([a,w],i)=>{const b=w.big,e=b&&EV[b.e];return`<tr><td class="mu">${i+1}</td><td class="L">${tdWho(a,w.n,w)}</td><td>${tdM(w.v)}</td><td>${w.ne}</td><td class="L" style="white-space:normal;min-width:220px">${b&&e?`<span class="${b.net>=0?'g':'r'}">${tdM(b.net,true)}</span> ${tdEsc(b.lab)} <span class="mu">@ ${tdPct(b.avg)}</span><div class="mu" style="font-size:12px;margin-top:3px"><a href="${tdEsc(b.url)}" target="_blank">${tdEsc(e.t)}</a></div>`:'—'}</td><td class="${w.pnl==null?'mu':w.pnl>=0?'g':'r'}">${w.pnl==null?'—':tdM(w.pnl,true)}</td><td class="mu">${w.joined?new Date(w.joined*1000).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'—'}</td><td class="L td-note">${tdTags(w)}${w.notes&&w.notes.length?'<div>'+tdEsc(w.notes[0])+'</div>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="td-empty">No traders in this category.</div>';
   foot.textContent='Biggest wallets across all trending events in the last 24 hours, by money traded (bought + sold). PnL and join date come from each wallet\'s public Polymarket profile. Click a trader to open them in Wallet Lookup.';
  }else{
-  const list=Object.entries(W).filter(([a,w])=>w.score>=2).sort((a,b)=>b[1].score-a[1].score||b[1].v-a[1].v);
+  const list=Object.entries(W).filter(([a,w])=>w.score>=2&&(TDTAG=='All'||(w.tags||[]).some(t=>String(t).split(' ')[0]==TDTAG))).sort((a,b)=>b[1].score-a[1].score||b[1].v-a[1].v);
   out.innerHTML=list.length?`<div class="td-int">${list.map(([a,w])=>{const b=w.big,e=b&&EV[b.e];return`<div class="td-ic"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between">${tdWho(a,w.n,w)}<span class="mu" style="font-size:12px;white-space:nowrap">${tdM(w.v)} traded</span></div><div>${tdTags(w)}</div><ul>${(w.notes||[]).map(n=>'<li>'+tdEsc(n)+'</li>').join('')}</ul>${b&&e?`<div class="td-icb">Biggest bet: <b class="${b.net>=0?'g':'r'}">${tdM(b.net,true)}</b> on <b>${tdEsc(b.lab)}</b> at ${tdPct(b.avg)} avg<br><a href="${tdEsc(b.url)}" target="_blank">${tdEsc(e.t)}</a></div>`:''}<div class="td-act"><button onclick="openWallet('${a}')">Wallet Lookup</button><a href="https://polymarket.com/profile/${a}" target="_blank">Polymarket profile</a>${w.x?`<a href="https://x.com/${tdEsc(w.x)}" target="_blank">@${tdEsc(w.x)}</a>`:''}</div></div>`}).join('')}</div>`:'<div class="td-empty">No wallets stand out right now.</div>';
   foot.textContent='Wallets are flagged when something about them is unusual: a new account betting big, a proven winner, your tracked smart money, a whale, a long-shot or against-the-crowd bet. Wallets that buy and sell both ways (likely market makers) are pushed down. These are notes to look into, not trade advice.';
  }}
