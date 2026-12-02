@@ -205,11 +205,6 @@
     "min": 10
   },
   {
-    "address": "0xc4c46d8e1f58c360c4607de7f70f89880f9c393d",
-    "name": null,
-    "min": 10
-  },
-  {
     "address": "0x0cb10c40b0776e9ee8cef970af85724654dda76c",
     "name": "Quarrelsome-Branch",
     "min": 10
@@ -258,11 +253,6 @@
     "address": "0x9e8ecc4cb3c4e48f544cba2fbbb252a6a65e8db8",
     "name": null,
     "min": 10
-  },
-  {
-    "address": "0x366600e2990af0bd4abc962f70b85a605fceaab6",
-    "name": "Unfinished-July",
-    "min": 500
   },
   {
     "address": "0x77fbd6bdba89da0ce4ae6e5bee380d6a51de266c",
