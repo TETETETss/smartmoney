@@ -1010,6 +1010,40 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 #v-hltop .g{color:#4ade80}#v-hltop .r{color:#f87171}#v-hltop .mu{color:#8a8a8a}
 #v-hltop .hl-empty{padding:40px;text-align:center;color:#8a8a8a;background:#121212;border:1px solid #262626;border-radius:16px}
 #v-hltop .hl-note{font-size:12px;color:#666;margin-top:12px;line-height:1.6}
+#v-hltop .hlw-back{background:none;border:1px solid #333;color:#ccc;border-radius:99px;padding:8px 15px;font-size:12px;cursor:pointer;margin-bottom:14px}
+#v-hltop .hlw-head{background:#121212;border:1px solid #262626;border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+#v-hltop .hlw-av{width:52px;height:52px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#ccc}
+#v-hltop .hlw-who b{font:600 17px ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff}
+#v-hltop .hlw-who div{color:#8a8a8a;font-size:12px;margin-top:4px;display:flex;gap:12px;flex-wrap:wrap}
+#v-hltop .hlw-who a,#v-hltop .hlw-who button{color:#8a8a8a;background:none;border:0;cursor:pointer;font:inherit;padding:0}#v-hltop .hlw-who a:hover,#v-hltop .hlw-who button:hover{color:#fff}
+#v-hltop .hlw-kpis{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
+#v-hltop .hlw-kpi{background:#0c0c0c;border:1px solid #222;border-radius:12px;padding:10px 16px;min-width:110px}
+#v-hltop .hlw-kpi .l{font-size:11px;color:#8a8a8a;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+#v-hltop .hlw-kpi .v{font-size:18px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+#v-hltop .hlw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}@media(max-width:980px){#v-hltop .hlw-grid{grid-template-columns:1fr}}
+#v-hltop .hlw-card{background:#121212;border:1px solid #262626;border-radius:16px;overflow:hidden;margin-bottom:16px}
+#v-hltop .hlw-grid .hlw-card{margin-bottom:0}
+#v-hltop .hlw-ch{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0c0c0c;font-weight:700;font-size:15px}
+#v-hltop .hlw-ch span{font-weight:400;font-size:12px;color:#8a8a8a}
+#v-hltop .hlw-b{padding:4px 18px 12px;max-height:340px;overflow-y:auto}
+#v-hltop .hlw-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #1f1f1f;font-size:13.5px}
+#v-hltop .hlw-row:last-child{border-bottom:0}
+#v-hltop .hlw-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-hltop .hlw-t small{color:#8a8a8a;margin-left:6px}
+#v-hltop .hlw-n{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+#v-hltop .hlw-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:#1f1f1f;color:#ccc}
+#v-hltop .hlw-cal{padding:16px 18px 18px}
+#v-hltop .hlw-calt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#v-hltop .hlw-calt button{width:36px;height:36px;border-radius:10px;background:#1a1a1a;border:0;color:#aaa;font-size:16px;cursor:pointer}
+#v-hltop .hlw-calt b{font-size:22px;margin:0 4px}
+#v-hltop .hlw-cs{color:#8a8a8a;font-size:14px;margin-top:10px}#v-hltop .hlw-cs b{color:#fff}
+#v-hltop .hlw-cg{display:grid;grid-template-columns:repeat(7,1fr) 72px;gap:8px;margin-top:14px}
+#v-hltop .hlw-cg .dh{text-align:center;color:#8a8a8a;font-size:12px;font-weight:600}
+#v-hltop .hlw-cell{background:#161616;border-radius:6px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+#v-hltop .hlw-cell .p{font-size:12px;font-weight:600}
+#v-hltop .hlw-wk{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+@media(max-width:760px){#v-hltop .hlw-cg{grid-template-columns:repeat(7,1fr)}#v-hltop .hlw-wk,#v-hltop .hlw-cg .wkh{display:none}#v-hltop .hlw-cell{height:48px;font-size:11px}#v-hltop .hlw-cell .p{font-size:9.5px}}
+#v-hltop .wa{background:none;border:0;cursor:pointer;padding:0}
 </style></head><body class="indash">
 <canvas id="orb"></canvas>
 
@@ -3308,7 +3342,95 @@ function hlRender(){
  if(!hlRender.picked){const f=HL_CATS.find(c=>((HLT.cats[c]||{})[HLW]||[]).length);if(f&&f!=HLC){HLC=f;hlRender.picked=1;return hlRender()}hlRender.picked=1}
  const rows=(HLT.cats[HLC]||{})[HLW]||[];
  out.innerHTML=rows.length?`<div class="hl-card"><table><thead><tr><th>#</th><th>Trader</th><th>PnL</th><th title="PnL ÷ volume traded">Return</th><th title="Settled or closed markets in profit vs loss">Win rate</th><th>Markets</th><th>Volume</th><th title="Value of positions still open">Open now</th></tr></thead><tbody>${rows.map((r,i)=>{const [a,pnl,vol,mk,w,l,op]=r,wr=w+l?Math.round(w/(w+l)*100):null,roi=vol>0?pnl/vol*100:null;
-  return`<tr><td class="rk">${i+1}</td><td><a class="wa" href="https://app.hyperliquid.xyz/explorer/address/${a}" target="_blank" rel="noopener">${a.slice(0,6)}…${a.slice(-4)}</a></td><td class="${pnl>=0?'g':'r'}">${hlMoney(pnl,true)}</td><td class="${roi==null?'mu':roi>=0?'g':'r'}">${roi==null?'—':(roi>=0?'+':'')+roi.toFixed(1)+'%'}</td><td>${wr==null?'<span class="mu">—</span>':wr+'% <span class="mu">('+w+'W '+l+'L)</span>'}</td><td>${mk}</td><td>${hlMoney(vol)}</td><td class="${op?'':'mu'}">${op?hlMoney(op):'—'}</td></tr>`}).join('')}</tbody></table></div>`
+  return`<tr onclick="hlOpen('${a}')" style="cursor:pointer" title="Open wallet"><td class="rk">${i+1}</td><td><button class="wa">${a.slice(0,6)}…${a.slice(-4)}</button></td><td class="${pnl>=0?'g':'r'}">${hlMoney(pnl,true)}</td><td class="${roi==null?'mu':roi>=0?'g':'r'}">${roi==null?'—':(roi>=0?'+':'')+roi.toFixed(1)+'%'}</td><td>${wr==null?'<span class="mu">—</span>':wr+'% <span class="mu">('+w+'W '+l+'L)</span>'}</td><td>${mk}</td><td>${hlMoney(vol)}</td><td class="${op?'':'mu'}">${op?hlMoney(op):'—'}</td></tr>`}).join('')}</tbody></table></div>`
   :`<div class="hl-empty">No ${HLC.toLowerCase()} traders with 3+ markets in this period yet. The list grows as more traders are seen.</div>`;
  note.textContent=`PnL = realized profit on Hyperliquid outcome markets (closed trades and settlements, after fees) plus open positions at the current price. Hyperliquid has no public trader list, so wallets are collected from the trades feed since ${new Date((HLT.since||0)*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})} (${days} day${days==1?'':'s'}); history goes back up to 30 days before a wallet was first seen. Only traders with 3+ markets in the period are shown.`}
+
+/* HL wallet page: opened from HL Top Traders, same layout as Wallet Analysis, live from the Hyperliquid API */
+const HLWAL={};
+function hlwTitle(oid,meta,settled){const o=(meta[oid]||settled[oid]);if(!o)return'Outcome '+oid;
+ if(o.qdesc){const q=msHLDesc({description:o.qdesc}),me=msHLDesc(o.description),base=q.participantA&&q.participantB?q.participantA+' vs '+q.participantB:(q.competition||q.question||'Question');return base+' · '+(me.participant||(o.fb?'Other':String(o.name||'').replace('template:','')))}
+ return msHLTitle(o,msHLDesc(o))}
+function hlwCat(o){if(!o)return'Other';const n=String(o.name||'').toLowerCase()+' '+String(o.qname||'').toLowerCase(),d=Object.assign(msHLDesc({description:o.qdesc}),msHLDesc(o));if(n.includes('sports')||d.participant||d.competition||d.sport)return'Sports';if(n.includes('policyrate'))return'Economics';if(d.perp)return String(d.perp).includes(':')?'Tradfi':'Crypto';return'Other'}
+function hlwDay(ms){const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function hlOpen(addr){
+ addr=String(addr).toLowerCase();const out=document.getElementById('hlout');
+ document.querySelector('#v-hltop .hl-bar').style.display='none';document.getElementById('hlnote').style.display='none';
+ out.innerHTML='<div class="hl-empty">Loading wallet…</div>';window.scrollTo({top:0,behavior:'smooth'});
+ try{
+  const now=Date.now();
+  const [pf,sp,mids,meta]=await Promise.all([hlP({type:'portfolio',user:addr}),hlP({type:'spotClearinghouseState',user:addr}),hlP({type:'allMids'}).catch(()=>({})),HLWAL.meta||hlP({type:'outcomeMeta'}).catch(()=>({outcomes:[]}))]);
+  HLWAL.meta=meta;const M={};(meta.outcomes||[]).forEach(o=>M[o.outcome]=o);
+  (meta.questions||[]).forEach(q=>[q.fallbackOutcome,...(q.namedOutcomes||[])].forEach(id=>{if(id!=null&&M[id]&&!M[id].qdesc)M[id]=Object.assign({},M[id],{qdesc:q.description,qname:q.name,fb:id==q.fallbackOutcome})}));
+  let fills=[],start=now-60*864e5;
+  for(let i=0;i<4;i++){const f=await hlP({type:'userFillsByTime',user:addr,startTime:start,aggregateByTime:true}).catch(()=>[]);if(!f||!f.length)break;f.sort((a,b)=>a.time-b.time);fills=fills.concat(f);if(f.length<2000)break;start=f[f.length-1].time+1}
+  fills=fills.filter(f=>String(f.coin).startsWith('#'));
+  const per={},days={};
+  fills.forEach(f=>{const oid=Math.floor(+f.coin.slice(1)/10),fee=['USDC','USDH','',null,undefined].includes(f.feeToken)?+f.fee||0:0,p=(+f.closedPnl||0)-fee,k=hlwDay(f.time);
+   const s=per[oid]||(per[oid]={pnl:0,vol:0,n:0,last:0});s.pnl+=p;if(f.dir=='Buy'||f.dir=='Sell')s.vol+=(+f.px)*(+f.sz);s.n++;s.last=Math.max(s.last,f.time);days[k]=(days[k]||0)+p});
+  const settled={},need=Object.keys(per).filter(id=>!M[id]).slice(0,25);
+  await msPool(need,4,id=>hlP({type:'settledOutcome',outcome:+id}).then(j=>{if(j&&j.spec)settled[id]=j.spec}).catch(()=>{}));
+  const opens=[];(sp.balances||[]).forEach(b=>{if(!String(b.coin).startsWith('+'))return;const n=+b.coin.slice(1),size=+b.total;if(!(size>0))return;const mid=+mids['#'+n];const oid=Math.floor(n/10),side=n%10,o=M[oid]||settled[oid];
+   const sides=o&&o.sideSpecs?o.sideSpecs.map(s=>String(s.name||'').replace('template:','')):['Yes','No'];const value=isNaN(mid)?null:size*mid,cost=+b.entryNtl||0;
+   opens.push({oid,side:sides[side]||('#'+side),size,value,cost,pnl:value==null?null:value-cost,avg:cost&&size?cost/size:null,mid})});
+  opens.sort((a,b)=>(b.value||0)-(a.value||0));
+  const ser=(k,f)=>{const x=(pf||[]).find(z=>z[0]==k),a=x&&x[1]&&x[1][f];return a&&a.length?+a[a.length-1][1]:null};
+  Object.assign(HLWAL,{addr,M,settled,per,days,opens,fills,
+   allPnl:ser('allTime','pnlHistory'),perpPnl:ser('perpAllTime','pnlHistory'),acct:ser('allTime','accountValueHistory'),
+   y:new Date().getFullYear(),m:new Date().getMonth()});
+  hlwRender()
+ }catch(e){out.innerHTML=`<div class="hl-empty">Couldn't load this wallet (${msEsc(e.message)}). <button class="hlw-back" onclick="hlBack()">Back</button></div>`}}
+function hlBack(){document.querySelector('#v-hltop .hl-bar').style.display='';document.getElementById('hlnote').style.display='';hlRender()}
+function hlwRender(){
+ const W=HLWAL,out=document.getElementById('hlout'),a=W.addr;
+ const per=Object.entries(W.per).map(([oid,s])=>({oid,...s,title:hlwTitle(oid,W.M,W.settled),cat:hlwCat(W.M[oid]||W.settled[oid])}));
+ const openIds=new Set(W.opens.map(o=>String(o.oid)));
+ const closed=per.filter(p=>!openIds.has(String(p.oid))),wins=closed.filter(p=>p.pnl>0.01),losses=closed.filter(p=>p.pnl<-0.01);
+ const real=per.reduce((s,p)=>s+p.pnl,0),openV=W.opens.reduce((s,o)=>s+(o.value||0),0),openP=W.opens.reduce((s,o)=>s+(o.pnl||0),0);
+ const cats={};per.forEach(p=>{const c=cats[p.cat]||(cats[p.cat]={pnl:0,n:0,vol:0});c.pnl+=p.pnl;c.n++;c.vol+=p.vol});
+ const pm=v=>`<span class="${v>=0?'g':'r'}">${hlMoney(v,true)}</span>`;
+ const row=(t,sub,right)=>`<div class="hlw-row"><span class="hlw-t">${msEsc(t)}${sub?`<small>${sub}</small>`:''}</span>${right}</div>`;
+ const best=wins.sort((x,y)=>y.pnl-x.pnl).slice(0,12),worst=losses.sort((x,y)=>x.pnl-y.pnl).slice(0,12);
+ const recent=W.fills.slice().sort((x,y)=>y.time-x.time).slice(0,60);
+ out.innerHTML=`<button class="hlw-back" onclick="hlBack()">← Back to HL Top Traders</button>
+ <div class="hlw-head"><div class="hlw-av">${a.slice(2,4).toUpperCase()}</div>
+  <div class="hlw-who"><b>${a.slice(0,8)}…${a.slice(-6)}</b><div>
+   <button onclick="navigator.clipboard.writeText('${a}');this.textContent='copied'">copy</button>
+   <a href="https://app.hyperliquid.xyz/explorer/address/${a}" target="_blank" rel="noopener">explorer ↗</a>
+   <a href="https://hypurrscan.io/address/${a}" target="_blank" rel="noopener">hypurrscan ↗</a></div></div>
+  <div class="hlw-kpis">
+   <div class="hlw-kpi"><div class="l">Account</div><div class="v">${W.acct==null?'—':hlMoney(W.acct)}</div></div>
+   <div class="hlw-kpi"><div class="l">PM PnL · 60D</div><div class="v">${pm(real+openP)}</div></div>
+   <div class="hlw-kpi"><div class="l">Win rate</div><div class="v">${wins.length+losses.length?Math.round(wins.length/(wins.length+losses.length)*100)+'%':'—'}</div></div>
+   <div class="hlw-kpi"><div class="l">Open now</div><div class="v">${hlMoney(openV)}</div></div>
+   <div class="hlw-kpi"><div class="l">All-time HL PnL</div><div class="v">${W.allPnl==null?'—':pm(W.allPnl)}</div></div>
+  </div></div>
+ <div class="hlw-card"><div class="hlw-cal" id="hlwcal"></div></div>
+ <div class="hlw-grid">
+  <div class="hlw-card"><div class="hlw-ch">Open positions<span>${W.opens.length} · ${hlMoney(openV)} · ${openP>=0?'+':''}${hlMoney(openP)} unrealized</span></div><div class="hlw-b">${W.opens.length?W.opens.map(o=>row(hlwTitle(o.oid,W.M,W.settled),`${msEsc(o.side)} · ${Math.round(o.size).toLocaleString()} @ ${o.avg==null?'—':(o.avg*100).toFixed(1)+'¢'} → ${isNaN(o.mid)?'—':(o.mid*100).toFixed(1)+'¢'}`,`<span class="hlw-n">${o.value==null?'—':hlMoney(o.value)}<br>${o.pnl==null?'':pm(o.pnl)}</span>`)).join(''):'<div class="hl-empty" style="border:0">No open positions</div>'}</div></div>
+  <div class="hlw-card"><div class="hlw-ch">By category<span>realized, last 60 days</span></div><div class="hlw-b">${Object.keys(cats).length?Object.entries(cats).sort((x,y)=>y[1].pnl-x[1].pnl).map(([c,v])=>row(c,`${v.n} markets · ${hlMoney(v.vol)} volume`,`<span class="hlw-n">${pm(v.pnl)}</span>`)).join(''):'<div class="hl-empty" style="border:0">No outcome trades in 60 days</div>'}</div></div>
+ </div>
+ <div class="hlw-grid">
+  <div class="hlw-card"><div class="hlw-ch"><span style="color:#4ade80;font-size:15px;font-weight:700">Biggest wins</span><span>${wins.length} markets</span></div><div class="hlw-b">${best.length?best.map(p=>row(p.title,p.cat,`<span class="hlw-n">${pm(p.pnl)}</span>`)).join(''):'<div class="hl-empty" style="border:0">None yet</div>'}</div></div>
+  <div class="hlw-card"><div class="hlw-ch"><span style="color:#f87171;font-size:15px;font-weight:700">Biggest losses</span><span>${losses.length} markets</span></div><div class="hlw-b">${worst.length?worst.map(p=>row(p.title,p.cat,`<span class="hlw-n">${pm(p.pnl)}</span>`)).join(''):'<div class="hl-empty" style="border:0">None</div>'}</div></div>
+ </div>
+ <div class="hlw-card"><div class="hlw-ch">Recent trades<span>newest first</span></div><div class="hlw-b">${recent.length?recent.map(f=>{const oid=Math.floor(+f.coin.slice(1)/10),o=W.M[oid]||W.settled[oid],sides=o&&o.sideSpecs?o.sideSpecs.map(s=>String(s.name||'').replace('template:','')):['Yes','No'],side=sides[+f.coin.slice(-1)]||'';
+   return row(hlwTitle(oid,W.M,W.settled),`${msEsc(side)} · ${new Date(f.time).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}`,`<span class="hlw-tag">${msEsc(f.dir)}</span><span class="hlw-n" style="width:150px">${Math.round(+f.sz).toLocaleString()} @ ${(+f.px*100).toFixed(1)}¢${+f.closedPnl?'<br>'+pm(+f.closedPnl):''}</span>`)}).join(''):'<div class="hl-empty" style="border:0">No outcome trades in 60 days</div>'}</div></div>
+ <div class="hl-note">Hyperliquid prediction-market activity only (perps excluded except in All-time HL PnL). PnL covers the last 60 days of outcome trades: closed trades, merges and settlements after fees, plus open positions at the current price.</div>`;
+ hlwCal()}
+function hlwCal(){
+ const W=HLWAL,el=document.getElementById('hlwcal');if(!el)return;
+ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],pre=`${W.y}-${String(W.m+1).padStart(2,'0')}-`;
+ const keys=Object.keys(W.days).filter(k=>k.startsWith(pre)),vals=keys.map(k=>W.days[k]).filter(v=>Math.abs(v)>=0.005);
+ const tot=vals.reduce((s,v)=>s+v,0),wn=vals.filter(v=>v>0).length,mx=Math.max(1,...vals.map(Math.abs));
+ const shade=v=>v==null||Math.abs(v)<0.005?'':`background:${v>0?'rgba(34,197,94,':'rgba(239,68,68,'}${(0.18+0.55*Math.sqrt(Math.min(1,Math.abs(v)/mx))).toFixed(2)})`;
+ const first=new Date(W.y,W.m,1).getDay(),dim=new Date(W.y,W.m+1,0).getDate(),cells=[];for(let i=0;i<first;i++)cells.push(0);for(let d=1;d<=dim;d++)cells.push(d);while(cells.length%7)cells.push(0);
+ let g=['S','M','T','W','T','F','S'].map(d=>`<div class="dh">${d}</div>`).join('')+'<div class="dh wkh">WK</div>';
+ for(let w=0;w<cells.length/7;w++){let wk=0,any=false;for(let i=0;i<7;i++){const d=cells[w*7+i];if(!d){g+='<div class="hlw-cell" style="opacity:.25"></div>';continue}const v=W.days[pre+String(d).padStart(2,'0')];if(v!=null){wk+=v;any=true}
+  g+=`<div class="hlw-cell" style="${shade(v)}">${d}${v!=null&&Math.abs(v)>=0.005?`<span class="p" style="color:${v>0?'#bbf7d0':'#fecaca'}">${hlMoney(v,true)}</span>`:''}</div>`}
+  g+=`<div class="hlw-wk ${any?(wk>=0?'g':'r'):'mu'}">${any?hlMoney(wk,true):'–'}</div>`}
+ const now=new Date(),atEnd=W.y==now.getFullYear()&&W.m==now.getMonth();
+ el.innerHTML=`<div class="hlw-calt"><button onclick="HLWAL.m--;if(HLWAL.m<0){HLWAL.m=11;HLWAL.y--}hlwCal()">‹</button><button ${atEnd?'disabled style="opacity:.3"':''} onclick="HLWAL.m++;if(HLWAL.m>11){HLWAL.m=0;HLWAL.y++}hlwCal()">›</button><b>${MN[W.m]}${W.y!=now.getFullYear()?' '+W.y:''}</b><span class="${tot>=0?'g':'r'}" style="font-size:20px;font-weight:700">${hlMoney(tot,true)}</span><span class="mu" style="margin-left:auto;font-size:12px">Realized prediction-market PnL per day</span></div>
+  <div class="hlw-cs">${vals.length?`<b>${Math.round(wn/vals.length*100)}%</b> (${wn}W ${vals.length-wn}L) · best <b class="g">${hlMoney(Math.max(...vals),true)}</b> · worst <b class="r">${hlMoney(Math.min(...vals),true)}</b>`:'No realized PnL this month'}</div>
+  <div class="hlw-cg">${g}</div>`}
 </script></body></html>
