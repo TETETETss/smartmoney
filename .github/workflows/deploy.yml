@@ -154,6 +154,7 @@ jobs:
           cp index.html dist/index.html
           if [ -s charts.json ]; then cp charts.json dist/charts.json; fi
           if [ -s mentions.json ]; then cp mentions.json dist/mentions.json; fi
+          if [ -s scout.json ]; then cp scout.json dist/scout.json; fi
           if [ -s xindex.json ]; then cp xindex.json dist/xindex.json; fi
           if [ -s hltop.json ]; then cp hltop.json dist/hltop.json; fi
           if [ -s trending.json ]; then cp trending.json dist/trending.json; fi
