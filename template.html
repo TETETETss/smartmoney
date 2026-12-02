@@ -1092,7 +1092,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
    </div></div>
    <div class="ms-wrap">
     <form class="ms-search" id="msf">
-     <input id="msq" type="search" placeholder="Paste a Polymarket market or event link" autocomplete="off" spellcheck="false">
+     <input id="msq" type="search" placeholder="Paste a Polymarket or Hyperliquid market link" autocomplete="off" spellcheck="false">
      <button class="ms-btn" type="submit">Analyze</button>
      <button class="ms-btn2" type="button" id="msdemo">Demo</button>
     </form>
@@ -2802,6 +2802,7 @@ async function msPool(items,n,fn){const out=new Array(items.length);let i=0;awai
 const msTracked=()=>{const m={};(TRS||[]).forEach(t=>{if(t.a)m[String(t.a).toLowerCase()]=t.n});return m};
 function msSlug(s){s=s.trim();const m=s.match(/polymarket\.com\/(event|market)\/([^/?#]+)(?:\/([^/?#]+))?/);if(m)return{event:m[1]=='event'?m[2]:null,market:m[3]||(m[1]=='market'?m[2]:null)};return{event:s,market:s}}
 async function msFind(input){
+ if(msIsHL(input))return msFindHL(input.trim());
  const {event,market}=msSlug(input);
  if(market){const ms=await msGet(MS_GAMMA,'/markets',{slug:market}).catch(()=>[]);if(ms&&ms.length)return{markets:ms,chosen:ms[0]}}
  if(event){const ev=await msGet(MS_GAMMA,'/events',{slug:event}).catch(()=>[]);const ms=((ev&&ev[0]&&ev[0].markets)||[]).filter(m=>!m.closed).sort((a,b)=>msNum(b.volume)-msNum(a.volume));if(ms.length)return{markets:ms,chosen:ms[0]}}
@@ -2905,7 +2906,7 @@ function msFresh(fresh,sides){
  const top=S[1].v>S[0].v?1:0,T=S[top];
  const head=fresh.length?`<div class="ms-nwh"><b>${msPl(T.n,'brand-new wallet')} put ${msMoney(T.v)} on ${msEsc(T.label)}</b>${T.p!=null?`<span>That's ${Math.round(T.p)}% of all the money on ${msEsc(T.label)}.</span>`:''}</div>`:'<div class="ms-mut" style="padding:6px 0 4px">No brand-new wallets with $100+ in this market.</div>';
  const tiles=`<div class="ms-nwt">${S.map((s,i)=>`<div><label class="${i?'ms-r':'ms-g'}">${msEsc(s.label)}</label><b>${s.n}</b><span>${msMoney(s.v)}${s.p!=null?` · ${s.p<1&&s.p>0?'<1':Math.round(s.p)}% of ${msEsc(s.label)}`:''}</span></div>`).join('')}</div>`;
- const rows=fresh.map((h,k)=>`<tr class="${k>=12?'ms-hide2':''}"><td><a class="ms-tw" href="https://polymarket.com/profile/${h.w}" target="_blank" rel="noopener">${h.img?`<img src="${msEsc(h.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="ms-av">${msEsc(msName(h)[0].toUpperCase())}</span>`}<span class="ms-nm"><span>${msEsc(msName(h))}</span><small>${h.w.slice(0,6)}…${h.w.slice(-4)}</small></span></a></td>
+ const rows=fresh.map((h,k)=>`<tr class="${k>=12?'ms-hide2':''}"><td><a class="ms-tw" href="${h.link||'https://polymarket.com/profile/'+h.w}" target="_blank" rel="noopener">${h.img?`<img src="${msEsc(h.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="ms-av">${msEsc(msName(h)[0].toUpperCase())}</span>`}<span class="ms-nm"><span>${msEsc(msName(h))}</span><small>${h.w.slice(0,6)}…${h.w.slice(-4)}</small></span></a></td>
   <td><span class="ms-pill ${h.side?'n':'y'}">${msEsc(sides[h.side].label)}</span></td><td>${h.est?'≈':''}${msMoney(h.value)}</td><td>${h.avg?'@'+Math.round(h.avg*100):'—'}</td><td>${age(h.join)}</td><td><button class="ms-lk" data-w="${h.w}" title="Open in Wallet Lookup">Lookup</button></td></tr>`).join('');
  return`<div class="ms-ch">New wallets</div><div class="ms-note" style="margin:0 0 10px">Accounts created in the last 7 days with ${msMoney(MS_NEWMIN)}+ on one side. Brand-new accounts betting big can mean inside info, one person splitting money across wallets, or just new users.</div>
   <div class="ms-new">${head}${tiles}${fresh.length?`<div class="ms-wl" id="msnw"><table class="ms-tb"><tr><th>Wallet</th><th>Side</th><th>Value</th><th>Avg</th><th>Age</th><th></th></tr>${rows}</table></div>${fresh.length>12?`<button class="ms-tk" id="msnwm">Show all ${fresh.length}</button>`:''}${fresh.some(h=>h.est)?'<div class="ms-note" style="margin-top:8px">≈ = not in the top 100 holders, so the amount is estimated from their trades (bought minus sold).</div>':''}`:''}</div>`}
@@ -2928,20 +2929,20 @@ function msRender(m,data,markets){
   return `<div class="ms-trk" title="Paid ${a}¢ · now ${n}¢"><div class="ln"></div>${[0,25,50,75,100].map(t=>`<div class="tk" style="left:${t}%"></div>`).join('')}${dir!='fl'?`<div class="seg ${dir}" style="left:${lo}%;width:${hi-lo}%"></div>`:''}<div class="in" style="left:${a}%"></div><div class="nw ${dir}" style="left:${n}%"></div>${lb}</div>`};
  const card=(s,i)=>`<div class="ms-side"><h4 class="${i?'ms-r':'ms-g'}">${msEsc(s.label)} · ${msMoney(s.total)}</h4>
    <div class="ms-ln"><span><span class="ms-sq" style="background:${i?'#991b1b':'#166534'}"></span>Smart (${msPl(s.sN,'wallet')})</span><b>${msMoney(s.smart)} · ${s.total?Math.round(s.smart/s.total*100):0}%</b></div>
-   ${s.sN?`<button class="ms-tk" data-i="${i}">${s.tk?'★ ':''}${s.tk} on your list ▾</button><div class="ms-wl ms-hide" id="mswl${i}"><table class="ms-tb"><tr><th>Trader</th><th>Value</th><th>Size</th><th>Avg</th><th title="Share of the trader's open positions in this market">Size %</th><th title="Profit on this position">PnL</th><th>All-time</th></tr>${(()=>{const mx=Math.max(1,...s.list.map(h=>h.value));return s.list.map(h=>`<tr><td><a class="ms-tw" href="https://polymarket.com/profile/${h.w}" target="_blank" rel="noopener">${h.img?`<img src="${msEsc(h.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms-av',textContent:'${msEsc(msName(h)[0].toUpperCase())}'}))">`:`<span class="ms-av">${msEsc(msName(h)[0].toUpperCase())}</span>`}<span class="ms-nm"><span>${h.tracked?'<span class="ms-st">★</span> ':''}${msEsc(msName(h))}</span><i class="ms-pb ${i?'ms-pbn':''}"><b style="width:${Math.max(3,Math.round(h.value/mx*100))}%"></b></i></span></a></td>
+   ${s.sN?`<button class="ms-tk" data-i="${i}">${s.tk?'★ ':''}${s.tk} on your list ▾</button><div class="ms-wl ms-hide" id="mswl${i}"><table class="ms-tb"><tr><th>Trader</th><th>Value</th><th>Size</th><th>Avg</th><th title="Share of the trader's open positions in this market">Size %</th><th title="Profit on this position">PnL</th><th>All-time</th></tr>${(()=>{const mx=Math.max(1,...s.list.map(h=>h.value));return s.list.map(h=>`<tr><td><a class="ms-tw" href="${h.link||'https://polymarket.com/profile/'+h.w}" target="_blank" rel="noopener">${h.img?`<img src="${msEsc(h.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ms-av',textContent:'${msEsc(msName(h)[0].toUpperCase())}'}))">`:`<span class="ms-av">${msEsc(msName(h)[0].toUpperCase())}</span>`}<span class="ms-nm"><span>${h.tracked?'<span class="ms-st">★</span> ':''}${msEsc(msName(h))}</span><i class="ms-pb ${i?'ms-pbn':''}"><b style="width:${Math.max(3,Math.round(h.value/mx*100))}%"></b></i></span></a></td>
 <td>${msMoney(h.value)}</td><td>${msK(h.size)}</td><td>${h.avg?'@'+Math.round(h.avg*100):'—'}</td><td class="ms-g">${h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%'}</td><td class="${h.ppct==null?'ms-mut':h.ppct>=0?'ms-g':'ms-r'}">${h.ppct==null?'—':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%'}</td><td class="${h.pnl==null?'ms-mut':h.pnl>=0?'ms-g':'ms-r'}">${h.pnl==null?'—':msMoney(h.pnl,true)}</td></tr><tr class="ms-tr2"><td></td><td colspan="6">${trk(h.avg,NOWP[i])}</td></tr>`).join('')})()}</table></div>`:''}
    <div class="ms-ln"><span><span class="ms-sq" style="background:${i?'#fca5a5':'#86efac'}"></span>Regular (${msPl(s.rN,'wallet')})</span><b>${msMoney(s.reg)} · ${s.total?Math.round(s.reg/s.total*100):0}%</b></div>
    <div class="ms-ln ms-sep"><span>Smart PnL on this market</span><b class="${msNum(s.sp)>=0?'ms-g':'ms-r'}">${s.sp==null?'—':msMoney(s.sp,true)}</b></div></div>`;
  ms$('#msout').innerHTML=`<div class="ms-card">
   <div class="ms-mk">${m.image||m.icon?`<img src="${msEsc(m.image||m.icon)}" alt="" onerror="this.remove()">`:''}<div>
-   <h3>${m.slug&&m.slug!='demo'?`<a href="https://polymarket.com/market/${msEsc(m.slug)}" target="_blank" rel="noopener">${msEsc(m.question)}</a>`:msEsc(m.question)}</h3>
+   <h3>${m.url?`<a href="${msEsc(m.url)}" target="_blank" rel="noopener">${msEsc(m.question)}</a>`:m.slug&&m.slug!='demo'?`<a href="https://polymarket.com/market/${msEsc(m.slug)}" target="_blank" rel="noopener">${msEsc(m.question)}</a>`:msEsc(m.question)}</h3>
    ${markets.length>1?`<select id="mssel">${markets.map((x,i)=>`<option value="${i}" ${x===m?'selected':''}>${msEsc(x.groupItemTitle||x.question)}</option>`).join('')}</select>`:''}</div></div>
   <div class="ms-ttl"><b>Smart money balance</b>${sA?`<span class="${sSide===N?'ms-r':'ms-g'}">Smart money backs ${msEsc(sSide.label)} · ${sPct}%</span>`:'<span class="ms-mut">No smart money in this market yet</span>'}</div>
   ${msBar('Smart money',Y.smart,N.smart,Y.label,N.label,'#166534','#991b1b','#dcfce7','#fff',34,msPl(Y.sN+N.sN,'wallet'))}
   ${msBar('Regular wallets',Y.reg,N.reg,Y.label,N.label,'#86efac','#fca5a5','#052e16','#450a0a',22,msPl(Y.rN+N.rN,'wallet'))}
-  <div class="ms-note">Smart = tracked traders (★), plus other wallets with ${msMoney(MS_RULES.minPnl)}+ all-time profit, ${MS_RULES.minMarkets}+ markets, and not from one lucky bet</div>
+  <div class="ms-note">${m.hl?`Hyperliquid market · Smart = wallets with ${msMoney(MS_RULES.minPnl)}+ all-time Hyperliquid profit. Hyperliquid has no public holder list, so this covers wallets in the latest trades.`:`Smart = tracked traders (★), plus other wallets with ${msMoney(MS_RULES.minPnl)}+ all-time profit, ${MS_RULES.minMarkets}+ markets, and not from one lucky bet`}</div>
   <div class="ms-cols">${card(Y,0)}${card(N,1)}</div>
-  ${msFresh(fresh,sides)}
+  ${m.hl?'':msFresh(fresh,sides)}
   <div class="ms-ch">Where smart money got in</div>
   <div class="ms-note" style="margin:0 0 10px">Bars = dollars smart wallets put in at each price (hover for names). The ${msEsc(outs[1]||'No')} line runs 100¢ → 0¢, so each price sits under the matching ${msEsc(outs[0]||'Yes')} price.</div>
   <div class="ms-entries">${msEntries(m,holders,outs)}</div>
@@ -2954,7 +2955,7 @@ function msRender(m,data,markets){
  const sel=ms$('#mssel');if(sel)sel.onchange=()=>msRun(markets[+sel.value],markets)}
 async function msRun(m,markets){
  const tok=++msTok;msErr('');ms$('#msout').innerHTML='<div class="ms-card ms-load">Checking holders and wallet track records…</div>';
- try{const d=msDemoOn?msDemo():await msAnalyze(m);if(tok===msTok)msRender(m,d,markets)}catch(e){if(tok===msTok){ms$('#msout').innerHTML='';msErr(e.message)}}}
+ try{const d=msDemoOn?msDemo():m.hl?await msAnalyzeHL(m):await msAnalyze(m);if(tok===msTok)msRender(m,d,markets)}catch(e){if(tok===msTok){ms$('#msout').innerHTML='';msErr(e.message)}}}
 function msDemo(){
  const TK=msTracked(),tk=Object.keys(TK).slice(0,3);
  const H=(name,side,value,smart,pnl,mpnl,i)=>{const w=(smart&&i!=null&&tk[i])||(/^0x/.test(name)?name.toLowerCase().replace(/[^0-9a-fx]/g,'').padEnd(42,'0'):'0x'+name.toLowerCase().replace(/[^a-z0-9]/g,'').padEnd(40,'0').slice(0,40));return{w,name,side,value,smart,tracked:w in TK,tname:TK[w],pnl,mpnl}};
@@ -3212,7 +3213,53 @@ function pcInit(){if(!pcInit.done){pcInit.done=1;
  if(Date.now()-PC.at>60000)pcLoad();else pcRender()}
 
 function msInit(){if(msInit.done)return;msInit.done=1;
- ms$('#msf').onsubmit=async e=>{e.preventDefault();msDemoOn=false;const v=ms$('#msq').value.trim();if(!v)return msErr('Paste a Polymarket market link first.');
+ ms$('#msf').onsubmit=async e=>{e.preventDefault();msDemoOn=false;const v=ms$('#msq').value.trim();if(!v)return msErr('Paste a Polymarket or Hyperliquid market link first.');
   try{const {markets,chosen}=await msFind(v);msRun(chosen,markets)}catch(er){msErr(er.message)}};
  ms$('#msdemo').onclick=()=>{msDemoOn=true;const m={question:'Demo · Will the U.S. invade Iran before 2027?',slug:'demo'};msRun(m,[m])}}
+
+/* Market Strength · Hyperliquid outcome markets (HIP-4). Public API, no VPN needed.
+   Hyperliquid has no holder list, so holders = wallets in the latest trades on each side. */
+const MS_HL='https://api.hyperliquid.xyz/info';
+const hlP=b=>fetch(MS_HL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('Hyperliquid API → HTTP '+r.status);return r.json()});
+const msIsHL=s=>/hyperliquid\.xyz|^[a-z0-9]+:[a-z0-9-]+-(above|touch|between|on|by)-|^#?\d{5,}$/i.test(String(s||'').trim());
+const msHLDesc=o=>Object.fromEntries(String(o.description||'').split('|').map(x=>{const i=x.indexOf(':');return i<0?[x,'']:[x.slice(0,i),x.slice(i+1)]}));
+function msHLWhen(t){if(!t||t.length<13)return'';const d=new Date(Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(9,11),+t.slice(11,13)));return d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'UTC'})+' UTC'}
+function msHLTitle(o,d){const tpl=String(o.name||'').replace('template:',''),a=d.perp||'',w=msHLWhen(d.time);
+ if(tpl=='binaryPrice')return`${a} above ${d.threshold} on ${w}?`;
+ if(tpl=='priceTouch')return`${a} touches ${d.target} by ${w}?`;
+ if(tpl=='scalarPrice')return`${a} between ${d.low} and ${d.high} on ${w}?`;
+ if(d.participant)return d.participant;
+ return o.name&&!String(o.name).startsWith('template')?o.name:('Outcome '+o.outcome)}
+async function msFindHL(input){
+ const raw=decodeURIComponent((input.match(/outcomes\/([^/?#]+)/)||[])[1]||input).toLowerCase().trim();
+ const meta=await hlP({type:'outcomeMeta'});
+ const num=raw.match(/^#?(\d{5,})$/),id=num?(+num[1]>=1e6?Math.floor(+num[1]/10):+num[1]):null;
+ const [venue,rest]=raw.includes(':')?[raw.slice(0,raw.indexOf(':')),raw.slice(raw.indexOf(':')+1)]:[null,raw];
+ const best=(meta.outcomes||[]).map(o=>{const d=msHLDesc(o);let sc=0;
+  if(id!=null&&o.outcome==id)sc+=100;
+  if(venue&&o.venue==venue)sc+=1;
+  const a=String(d.perp||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(a&&rest.startsWith(a+'-'))sc+=3;else if(a&&rest.includes(a))sc+=1;
+  const th=String(d.threshold||d.target||'').replace(/[^0-9]/g,'');if(th&&new RegExp('(^|-)'+th+'(-|$)').test(rest))sc+=3;
+  if(d.time&&d.time.length>=8){const dt=new Date(Date.UTC(+d.time.slice(0,4),+d.time.slice(4,6)-1,+d.time.slice(6,8)));if(rest.includes('-'+dt.toLocaleString('en-US',{month:'short',timeZone:'UTC'}).toLowerCase()+'-'+dt.getUTCDate()+'-'))sc+=2}
+  const tpl=String(o.name||'').replace('template:','');if(tpl=='binaryPrice'&&rest.includes('-above-'))sc+=1;if(tpl=='priceTouch'&&rest.includes('-touch'))sc+=1;
+  return{o,d,sc}}).sort((a,b)=>b.sc-a.sc)[0];
+ if(!best||best.sc<6)throw new Error('Hyperliquid market not found (it may have settled). Paste an app.hyperliquid.xyz/outcomes/… link.');
+ const sides=(best.o.sideSpecs||[]).map(s=>String(s.name||'').replace('template:',''));
+ const m={hl:true,id:best.o.outcome,question:msHLTitle(best.o,best.d),url:/^https?:/.test(input)?input:'https://app.hyperliquid.xyz/outcomes',outcomes:JSON.stringify(sides.length==2?sides:['Yes','No']),outcomePrices:'[0.5,0.5]',image:''};
+ return{markets:[m],chosen:m}}
+async function msAnalyzeHL(m){
+ const c0='#'+(m.id*10),c1='#'+(m.id*10+1);
+ const [t0,t1,mids]=await Promise.all([hlP({type:'recentTrades',coin:c0}).catch(()=>[]),hlP({type:'recentTrades',coin:c1}).catch(()=>[]),hlP({type:'allMids'}).catch(()=>({}))]);
+ let yes=msNum(mids&&mids[c0])||(t0&&t0[0]?msNum(t0[0].px):0)||(t1&&t1[0]?1-msNum(t1[0].px):0)||0.5;
+ m.outcomePrices=JSON.stringify([yes,1-yes]);
+ const users=[...new Set([...(t0||[]),...(t1||[])].flatMap(t=>t.users||[]).map(x=>String(x).toLowerCase()))];
+ if(!users.length)throw new Error('No trades on this Hyperliquid market yet.');
+ const info=await msPool(users,6,async u=>{const [sp,pf]=await Promise.all([hlP({type:'spotClearinghouseState',user:u}),hlP({type:'portfolio',user:u})]);return{sp,pf}});
+ const holders=[];
+ users.forEach((u,i)=>{const r=info[i];if(!r)return;const pf=r.pf||[],ser=(k,f)=>{const x=pf.find(z=>z[0]==k),a=x&&x[1]&&x[1][f];return a&&a.length?+a[a.length-1][1]:null};
+  const pnl=ser('allTime','pnlHistory'),acct=ser('allTime','accountValueHistory'),smart=pnl!=null&&pnl>=MS_RULES.minPnl;
+  ((r.sp&&r.sp.balances)||[]).forEach(b=>{const k=String(b.coin).replace(/^\+/,'#'),side=k==c0?0:k==c1?1:-1;if(side<0)return;const size=+b.total;if(!(size>0))return;
+   const value=size*(side?1-yes:yes),cost=+b.entryNtl>0?+b.entryNtl:null;
+   holders.push({w:u,name:u.slice(0,6)+'…'+u.slice(-4),side,size,value,avg:cost?cost/size:null,mpnl:cost?value-cost:null,ppct:cost?(value-cost)/cost*100:null,szp:acct>0?Math.min(100,value/acct*100):null,pnl,smart,tracked:false,link:'https://app.hyperliquid.xyz/explorer/address/'+u})})});
+ return{outs:msJ(m.outcomes,['Yes','No']),holders,series:[],price:[],fresh:[]}}
 </script></body></html>
