@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_FILE = os.path.join(HERE, 'trending.json')
 GAMMA = 'https://gamma-api.polymarket.com/events'
 N_EVENTS = int(os.environ.get('TRENDING_EVENTS', 30))
+SKIP_CATS = {'Sports', 'Esports', 'Crypto'}   # left out of Trending
 MKTS_PER_EVENT = 3           # busiest markets per event to read trades from
 PAGES = 4                    # 100 trades a page
 MIN_USD = 50                 # ignore smaller trades
@@ -26,10 +27,10 @@ HOURS = 24
 CATS = [('Sports', ('sports', 'nba', 'nfl', 'nhl', 'mlb', 'soccer', 'tennis', 'cricket', 'ufc', 'f1', 'golf', 'games')),
         ('Esports', ('esports', 'counter strike', 'cs2', 'dota', 'league of legends', 'valorant')),
         ('Crypto', ('crypto', 'bitcoin', 'ethereum', 'solana', 'xrp', 'crypto prices')),
-        ('Economy', ('fed', 'fomc', 'economy', 'inflation', 'oil', 'commodities', 'stocks', 'ai', 'tech', 'ceo')),
-        ('Politics', ('politics', 'elections', 'election', 'senate', 'trump', 'midterms', 'main election')),
         ('World', ('geopolitics', 'iran', 'israel', 'china', 'ukraine', 'russia')),
-        ('Culture', ('culture', 'tweet markets', 'movies', 'music', 'poty', 'mentions'))]
+        ('Culture', ('culture', 'tweet markets', 'movies', 'music', 'poty', 'mentions')),
+        ('Economy', ('fed', 'fomc', 'economy', 'inflation', 'oil', 'commodities', 'stocks', 'ai', 'tech', 'ceo')),
+        ('Politics', ('politics', 'elections', 'election', 'senate', 'trump', 'midterms', 'main election'))]
 
 
 def _num(v):
@@ -60,12 +61,17 @@ def _cat(ev):
 
 
 def events():
-    d = B.get(f'{GAMMA}?closed=false&active=true&limit={N_EVENTS + 10}&order=volume24hr&ascending=false', quiet=True)
-    if not isinstance(d, list): return []
+    d = []
+    for off in (0, 50, 100):     # Gamma serves /events pages over 50 only gzipped, so page by 50
+        page = B.get(f'{GAMMA}?closed=false&active=true&limit=50&offset={off}&order=volume24hr&ascending=false', quiet=True)
+        if not isinstance(page, list) or not page: break
+        d += page
+    if not d: return []
     now, out = time.time(), []
     for e in d:
         mk = [m for m in (e.get('markets') or []) if not m.get('closed') and m.get('conditionId')]
         if not mk: continue
+        if _cat(e) in SKIP_CATS: continue
         mk.sort(key=lambda m: -_num(m.get('volume24hr')))
         v24, v7 = _num(e.get('volume24hr')), _num(e.get('volume1wk'))
         age_d = (now - _ts(e.get('createdAt') or e.get('startDate'))) / 86400
