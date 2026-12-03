@@ -1013,7 +1013,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 
 .osm{margin-top:-2px}.osm-b{width:100%;text-align:left;background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.22);color:#facc15;border-radius:10px;padding:9px 12px;font:13px inherit;cursor:pointer}.osm-b:hover{background:rgba(250,204,21,.12)}
 .osm-l{display:none;margin-top:8px}.osm tr.osm-g td{padding:10px 6px 6px;font-size:12px;color:#ccc;border-top:0}.osm tr.osm-g.gy td{background:rgba(74,222,128,.06)}.osm tr.osm-g.gn td{background:rgba(248,113,113,.06)}.osm.open .osm-l{display:block}.osm-m{color:#888;font-size:12px;padding:6px 2px}
-.osm table{font-size:12px}.osm td,.osm th{padding:6px 4px}.osm-n a{color:#ddd;max-width:110px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.osm .pnlp{color:#4ade80}.osm .pnln{color:#f87171}
+.osm table{font-size:12px}.osm td,.osm th{padding:6px 4px}.osm-n a{color:#ddd;max-width:110px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.osm .pnlp{color:#4ade80}.osm .osm-sz.oszy{color:#86c99c}.osm .osm-sz.oszn{color:#d79a9a}.osm .pnln{color:#f87171}
 #v-hltop .hl-wrap{padding:0 36px 60px}@media(max-width:900px){#v-hltop .hl-wrap{padding:0 12px 40px}}
 #v-hltop .hl-bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
 #v-hltop .hl-chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -1624,8 +1624,8 @@ function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=
  const n=r.hs.length;btn.innerHTML='◆ '+n+' smart wallet'+(n==1?'':'s')+' outside your list <span class="muted">'+(box.classList.contains('open')?'▴':'▾')+'</span>';
  if(!n){list.innerHTML='<div class="osm-m">No other smart wallets hold this market right now.</div>';return}
  const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
- list.innerHTML='<table><tr><th>Trader</th><th>Side</th><th class="r">Value</th><th class="r">Avg</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+osmGroups(r).map(h=>{if(h.hdr)return h.hdr;const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
-  return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td><span class="side '+cls+'">'+E(String(sd).toUpperCase())+'</span></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td>'+
+ list.innerHTML='<table><tr><th>Trader</th><th class="r">Value</th><th class="r">Avg</th><th class="r" title="Share of their portfolio (positions + cash) in this market">Size %</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+osmGroups(r).map(h=>{if(h.hdr)return h.hdr;const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
+  return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td><td class="r osm-sz '+(h.side?'oszn':'oszy')+'">'+(h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%')+'</td>'+
    (()=>{const pv=h.mpnl!=null?h.mpnl:(h.avg&&h.size?h.value-h.avg*h.size:null);return '<td class="r '+(pv==null?'':pv>=0?'pnlp':'pnln')+'" title="'+(h.ppct==null?'':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'">'+(pv==null?'—':(pv>=0?'+':'−')+usdK(Math.abs(pv)))+'</td>'})()+'<td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+''}
 
 
