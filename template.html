@@ -1634,7 +1634,7 @@ function osmDraw(box,m){const r=OSM[m.url],list=box.querySelector('.osm-l'),btn=
  if(!n){list.innerHTML='<div class="osm-m">No other smart wallets hold this market right now.</div>';return}
  const E=x=>String(x||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
  list.innerHTML='<table><tr><th>Trader</th><th class="r">Value</th><th class="r">Avg</th><th class="r" title="Share of their portfolio (positions + cash) in this market">Size %</th><th class="r">PnL</th><th class="r">All-time</th></tr>'+osmGroups(r).map(h=>{if(h.hdr)return h.hdr;const sd=r.outs[h.side]||(h.side?'No':'Yes'),cls=h.side?'sn':'sy';
-  return '<tr><td class="osm-n"><a href="#" onclick="openWallet&&openWallet(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td><td class="r osm-sz '+(h.side?'oszn':'oszy')+'">'+(h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%')+'</td>'+
+  return '<tr><td class="osm-n"><a href="#" onclick="waTab(\''+h.w+'\');return false" title="'+E(h.w)+'">'+E(h.name||h.w.slice(0,6)+'…'+h.w.slice(-4))+'</a></td><td class="r">'+usdK(h.value)+'</td><td class="r">'+(h.avg?'@'+Math.round(h.avg*100):'—')+'</td><td class="r osm-sz '+(h.side?'oszn':'oszy')+'">'+(h.szp==null?'—':(h.szp<10?h.szp.toFixed(1):Math.round(h.szp))+'%')+'</td>'+
    (()=>{const pv=h.mpnl!=null?h.mpnl:(h.avg&&h.size?h.value-h.avg*h.size:null);return '<td class="r '+(pv==null?'':pv>=0?'pnlp':'pnln')+'" title="'+(h.ppct==null?'':(h.ppct>=0?'+':'')+h.ppct.toFixed(1)+'%')+'">'+(pv==null?'—':(pv>=0?'+':'−')+usdK(Math.abs(pv)))+'</td>'})()+'<td class="r '+(h.pnl==null?'':h.pnl>=0?'pnlp':'pnln')+'">'+(h.pnl==null?'—':(h.pnl>=0?'+':'-')+usdK(Math.abs(h.pnl)))+'</td></tr>'}).join('')+'</table>'+''}
 
 
@@ -3002,6 +3002,16 @@ function openWallet(q){
   document.getElementById('waf').requestSubmit();
 }
 window.openWallet=openWallet;
+/* Trader names anywhere -> Wallet Analysis in a new tab (↗ / arrow links still go to Polymarket, 🔍 still opens Wallet Lookup) */
+function openAnalysis(q){try{q=decodeURIComponent(q)}catch(e){}q=String(q||'').trim().replace(/^@/,'');if(!q)return;
+ view('portfolio');const box=document.getElementById('pfq');if(box)box.value=q;pfSearch()}
+window.openAnalysis=openAnalysis;
+const waTab=q=>window.open(location.href.split('#')[0]+'#wa='+encodeURIComponent(q),'_blank','noopener');
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;const a=e.target.closest('a[href]');if(!a)return;
+ const h=a.getAttribute('href')||'',m=h.match(/polymarket\.com\/(?:@([^/?#]+)|profile\/([^/?#]+))/i);if(!m)return;
+ if(a.classList.contains('arr')||a.classList.contains('xb')||a.classList.contains('po')||/↗|on polymarket/i.test(a.textContent||'')||!(a.textContent||'').trim())return;
+ e.preventDefault();e.stopPropagation();let q=m[1]||m[2];try{q=decodeURIComponent(q)}catch(_){}waTab(q.replace(/^@/,''))},true);
+(function(){const m=location.hash.match(/^#wa=(.+)$/);if(!m)return;let q='';try{q=decodeURIComponent(m[1])}catch(e){return}history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openAnalysis(q),0)})();
 window.waReload=async function(){if(S.addr)await load(S.addr)};
 })();
 function grabMarked(html,a,b){const i=html.indexOf(a);if(i<0)throw new Error('refresh');const j=html.indexOf(b,i+a.length);if(j<0)throw new Error('refresh');return html.slice(i+a.length,j)}
@@ -3557,7 +3567,7 @@ function tdM(v,sign){v=+v||0;const a=Math.abs(v),s=v<0?'-':(sign&&v>0?'+':'');re
 function tdAv(w,a){const img=w&&w.img,n=(w&&w.n)||a||'?';return img?`<span class="td-av" style="background-image:url('${tdEsc(img)}')"></span>`:`<span class="td-av">${tdEsc(n.replace(/^0x/,'').slice(0,1).toUpperCase())}</span>`}
 function tdName(a,n){return n||(a.slice(0,6)+'…'+a.slice(-4))}
 function tdTags(w){return((w&&w.tags)||[]).map(t=>`<span class="td-tag ${t.split(' ')[0]}">${tdEsc(t)}</span>`).join('')}
-function tdWho(a,n,w){return`<span class="td-who" onclick="event.stopPropagation();openWallet('${a}')" title="Open in Wallet Lookup">${tdAv(w,n||a)}<span class="td-nm">${tdEsc(tdName(a,n||(w&&w.n)))}</span></span>`}
+function tdWho(a,n,w){return`<span class="td-who" onclick="event.stopPropagation();waTab('${a}')" title="Open in Wallet Analysis">${tdAv(w,n||a)}<span class="td-nm">${tdEsc(tdName(a,n||(w&&w.n)))}</span></span>`}
 function tdPct(p){return p==null?'—':(p*100<1?'<1':p*100>99?'>99':Math.round(p*100))+'¢'}
 function tdEnds(t){if(!t)return'';const d=(t-Date.now()/1000)/86400;return d<0?'ended':d<1?'ends in '+Math.max(1,Math.round(d*24))+'h':'ends in '+Math.round(d)+'d'}
 async function tdInit(){
