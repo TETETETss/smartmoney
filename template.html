@@ -1465,7 +1465,7 @@ const SORTS={consensus:['Consensus','Sorted by most smart traders on the same si
  newest:['Newest','Sorted by the most recent trader entry',(a,b)=>b.nw-a.nw||b.hc-a.hc],
  range:['Price range','Only markets whose price now is in the chosen range · most smart traders first',(a,b)=>b.hc-a.hc||a.gap-b.gap]};
 /* price range filter: the card's NOW price (buy price of the side smart money backs), in cents */
-const PRANGES=[['1-40','1–40¢',1,40],['41-80','41–80¢',41,80],['81-98','81–98¢',81,98]];let PRR=LS.get('sm_prr','1-40');if(!PRANGES.some(r=>r[0]==PRR))PRR='1-40';
+const PRANGES=[['1-20','1¢–20¢',1,20],['21-40','21¢–40¢',21,40],['41-60','41¢–60¢',41,60],['61-80','61¢–80¢',61,80],['81-97','81¢–97¢',81,97]];let PRR=LS.get('sm_prr','1-20');if(!PRANGES.some(r=>r[0]==PRR))PRR='1-20';
 function setPrr(k){PRR=k;LS.set('sm_prr',k);render()}
 function pxNowC(m){const yes=m.top=='Yes',p=yes?m.ask:(m.bid!=null?1-m.bid:null);return p==null||!isFinite(p)?null:Math.round(p*100)}
 function inPrr(m){const r=PRANGES.find(x=>x[0]==PRR),c=pxNowC(m);return c!=null&&c>=r[2]&&c<=r[3]}
