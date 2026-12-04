@@ -279,7 +279,8 @@ def build_group(W, min_value, label):
             pts = [v for _, v in s]; step = max(1, len(pts) // 90); spark = pts[::step][-90:]
             if spark[-1] != pts[-1]: spark.append(pts[-1])
             month = next((v for t, v in s if t >= s[-1][0] - 30 * 86400), pts[0])
-            traders.append({'n': n, 'a': a, 'pv': pv, 'pos': pos_v, 'cash': cash, 'pnl': pts[-1], 'mpnl': pts[-1] - month, 'days': int((s[-1][0] - s[0][0]) / 86400), 's': [round(v, 2) for v in spark]})
+            d1 = next((v for t, v in s if t >= s[-1][0] - 86400), pts[-1]); w7 = next((v for t, v in s if t >= s[-1][0] - 7 * 86400), pts[0])
+            traders.append({'n': n, 'a': a, 'pv': pv, 'pos': pos_v, 'cash': cash, 'pnl': pts[-1], 'mpnl': pts[-1] - month, 'd1': round(pts[-1] - d1, 2), 'w7': round(pts[-1] - w7, 2), 'days': int((s[-1][0] - s[0][0]) / 86400), 's': [round(v, 2) for v in spark]})
         else:
             traders.append({'n': n, 'a': a, 'pv': pv, 'pos': pos_v, 'cash': cash, 'pnl': None, 'mpnl': None, 'days': 0, 's': []})
     D = []

@@ -238,6 +238,26 @@ tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
 .et .al{position:absolute;top:84px;color:#999;white-space:nowrap}
 .et .pill .pc{font-weight:400;opacity:.85}
 .et.sm{height:88px;margin:4px 6px 0}.et.sm .tl{font-size:9px}.et.sm .pill{font-size:10px;padding:1px 6px}
+/* daily brief */
+#dbout{padding:0 36px 40px}@media(max-width:900px){#dbout{padding:0 16px 30px}}
+.db-k{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #262626;border-radius:16px;background:#121212;margin-bottom:16px}
+.db-k>div{padding:16px 20px;border-left:1px solid #262626}.db-k>div:first-child{border-left:0}
+.db-k span{display:block;font:11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.6px;color:#888;text-transform:uppercase}
+.db-k b{display:block;font-size:26px;font-weight:400;margin-top:6px}.db-k small{color:#777;font-size:12px}
+.db-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.db-g{grid-template-columns:1fr}.db-k{grid-template-columns:1fr 1fr}.db-k>div:nth-child(3){border-left:0}}
+.db-c{border:1px solid #262626;border-radius:16px;background:#121212;padding:16px 20px;min-width:0}
+.db-h{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid #222;margin-bottom:4px}
+.db-h b{font-size:15px;font-weight:600}.db-h small{color:#777;font:11px ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.db-r{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #1c1c1c}.db-r:last-child{border-bottom:0}
+.db-r img,.db-r .ph{width:28px;height:28px;border-radius:7px;object-fit:cover;background:#222;display:grid;place-items:center;color:#888;font-size:12px}
+.db-r .ph.rd{border-radius:50%}
+.db-t{min-width:0}.db-t a{color:#eee;text-decoration:none;font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db-t a:hover{text-decoration:underline}
+.db-t small{display:block;color:#888;font-size:12px;margin-top:2px}
+.db-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.db-v b{display:block;font-size:14px;font-weight:600}.db-v small{color:#777;font-size:11.5px}
+.db-g .g,.db-k .g{color:#4ade80}.db-g .r,.db-k .r{color:#f87171}
+.db-s{display:inline-block;font:700 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:1px 5px;border-radius:4px;margin-right:4px}.db-s.y{color:#4ade80;background:#14301e}.db-s.n{color:#f87171;background:#3a1616}
+.db-e{color:#777;font-size:13px;padding:14px 0}
+.db-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.db-two .db-sub{font:11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;margin:10px 0 2px;letter-spacing:.6px}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
 th.szh{padding-left:6px!important}td.r:has(.szp){padding-left:4px}.szp.szsy{color:#86c99c}.szp.szsn{color:#d79a9a}.szp.szsx{color:#777}
@@ -1160,6 +1180,7 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
    <a class="nv" data-v="scout" onclick="view('scout')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 13l2-2 2 1.5 3-3.5"/></svg></em>Wallet Scout</a>
    <a class="nv" data-v="signals" onclick="view('signals')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="14" cy="9" r="2.2"/><circle cx="18" cy="6" r="1.2"/></svg></em>Signals</a>
    <a class="nv" data-v="strength" onclick="view('strength')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h7M14 12h7"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M12 6v12"/></svg></em>Market Analysis</a>
+   <a class="nv" data-v="brief" onclick="view('brief')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></em>Daily Brief</a>
    <a class="nv" data-v="live" onclick="view('live')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></em>Live Trades</a>
    <a class="nv" data-v="inflows" onclick="view('inflows')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14M6 11l6 6 6-6"/><path d="M4 21h16"/></svg></em>Money Flow</a>
    <a class="nv" data-v="trending" onclick="view('trending')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.7.2 1.6 1 2.7 2.3 3.2C11 9 11.2 5.8 12 3z"/></svg></em>Trending</a>
@@ -1277,6 +1298,15 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
     <div id="hlout"><div class="hl-empty">Loading…</div></div>
     <div class="hl-note" id="hlnote"></div>
    </div>
+  </div>
+
+  <div class="v" id="v-brief" style="display:none">
+   <div class="hero"><div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px" id="dbdate">DAILY BRIEF</div>
+    <h2>Daily Brief</h2>
+    <div class="sortnote">What smart money did in the last 24 hours, in one screen</div>
+   </div></div>
+   <div id="dbout"></div>
   </div>
 
   <div class="v" id="v-strength" style="display:none">
@@ -1659,7 +1689,7 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
 (function(){const g=document.getElementById('ngOthers');if(g&&LS.get('sm_ng_ngOthers',0))g.classList.add('closed')})();
-function view(v){{const g=document.getElementById('ngOthers');if(g&&['hltop','posts','traders'].includes(v))g.classList.remove('closed')}if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='hltop')hlInit();if(r=='trending')tdInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();if(r=='scout')scInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
+function view(v){{const g=document.getElementById('ngOthers');if(g&&['hltop','posts','traders'].includes(v))g.classList.remove('closed')}if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='brief')dbInit();if(r=='hltop')hlInit();if(r=='trending')tdInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();if(r=='scout')scInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
 
 /* Signals + Wallet Analysis. Built from the same open positions as Markets (DS) and traders (TRS).
    A picked wallet is then loaded live from the data API, same as the prototype. */
@@ -2069,6 +2099,39 @@ function slugOf(url){const p=String(url||'').split('?')[0].replace(/\/+$/,'').sp
 function findLiveMarket(url, cid){const slug=slugOf(url);const id=String(cid||'').toLowerCase();let loose=null;for(const m of DS){const mc=String(m.cid||'').toLowerCase();if((id&&mc&&mc===id)||m.url===url)return m;if(!loose&&slug&&slugOf(m.url)===slug)loose=m}return loose}
 function openTrackedMarket(url, cid){const m=findLiveMarket(url, cid);if(!m)return false;if(HID.has(m.url))SHOWH=true;REVEAL=(SAV[m.url]||STAR[m.url])?m.url:'';const box=document.getElementById('q');if(box)box.value='';Q='';view.hold=true;view('markets');view.hold=false;let card=[...document.querySelectorAll('#grid .card')].find(el=>el.dataset.u===m.url);if(!card&&gridMore(true))card=[...document.querySelectorAll('#grid .card')].find(el=>el.dataset.u===m.url);if(!card)return false;card.classList.add('flash');card.scrollIntoView({behavior:'smooth',block:'center'});clearTimeout(openTrackedMarket.t);openTrackedMarket.t=setTimeout(()=>card.classList.remove('flash'),2000);return true}
 function showLiveMarket(url, cid){return openTrackedMarket(url, cid)}
+/* ---------- Daily Brief: last 24h of smart money, from data already on the page ---------- */
+function dbInit(){const box=document.getElementById('dbout');if(!box)return;
+ const E=x=>String(x==null?'':x).replace(/[<>&"]/g,q=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[q]);
+ const now=Date.now()/1000,DAY=86400,M=(DS||[]),T=(TRS||[]),L=(typeof LIVE!=='undefined'&&LIVE)||[];
+ const sgn=v=>(v>=0?'+':'−')+usdK(Math.abs(v)),cl=v=>v>=0?'g':'r',ch=sd=>'<span class="db-s '+(String(sd).toLowerCase()=='no'?'n':'y')+'">'+E(String(sd).toUpperCase())+'</span>';
+ const ic=(img,t)=>img?'<img src="'+E(img)+'" loading="lazy" alt="" referrerpolicy="no-referrer">':'<span class="ph">'+E((String(t).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>';
+ const px=m=>m.top=='No'?(m.bid!=null?1-m.bid:null):m.ask;
+ /* 1. new consensus: 2+ tracked wallets on one side, at least one of them entered in the last 24h */
+ const NC=M.map(m=>{const on=(m.tr||[]).filter(t=>!t.ex&&t.side==m.top),nw=on.filter(t=>+t.fe&&now-t.fe<DAY);return{m,on,nw}}).filter(x=>x.on.length>=2&&x.nw.length&&x.on.length/((x.m.tr||[]).filter(t=>!t.ex).length||1)>=.6)
+  .sort((a,b)=>b.nw.length-a.nw.length||b.on.length-a.on.length||b.m.tot-a.m.tot);
+ /* 2. moves: net buys minus sells per market + outcome over 24h, from Live Trades */
+ const MV={};L.filter(r=>now-(+r.ts||0)<DAY).forEach(r=>{const k=(r.cid||r.t)+'|'+r.out,o=MV[k]||(MV[k]={t:r.t,url:r.url,img:r.img,out:r.out,net:0,buy:0,sell:0,ws:new Set(),p:r.price});const u=+r.usd||0;if(r.side==='SELL'){o.net-=u;o.sell+=u}else{o.net+=u;o.buy+=u}o.ws.add(r.n)});
+ const MVS=Object.values(MV).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
+ const inflow=MVS.reduce((q,o)=>q+o.net,0);
+ /* 3. resolving within 48h */
+ const td=new Date();td.setHours(0,0,0,0);const dd=e=>{if(!e)return null;const x=new Date(e+'T00:00:00');return isNaN(x)?null:Math.round((x-td)/DAY/1000)};
+ const RS=M.map(m=>({m,d:dd(m.end)})).filter(x=>x.d!=null&&x.d>=0&&x.d<=2).filter(x=>(x.m.tr||[]).some(t=>!t.ex)).sort((a,b)=>a.d-b.d||(b.m.tot||0)-(a.m.tot||0));
+ /* 4. hot / cold over 7 days */
+ const TW=T.filter(t=>t.w7!=null&&isFinite(+t.w7));const HOT=[...TW].sort((a,b)=>b.w7-a.w7).filter(t=>t.w7>0).slice(0,5),COLD=[...TW].sort((a,b)=>a.w7-b.w7).filter(t=>t.w7<0).slice(0,5);
+ const built=typeof BUILT!=='undefined'?+BUILT:0,ago=built?Math.max(1,Math.round((now-built)/60)):null;
+ document.getElementById('dbdate').textContent='DAILY BRIEF · '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()+(ago?' · UPDATED '+(ago<60?ago+'M':Math.round(ago/60)+'H')+' AGO':'');
+ const row=(a,b,c)=>'<div class="db-r">'+a+'<div class="db-t">'+b+'</div><div class="db-v">'+c+'</div></div>';
+ const card=(h,sub,body)=>'<div class="db-c"><div class="db-h"><b>'+h+'</b><small>'+sub+'</small></div>'+body+'</div>';
+ const c1=NC.slice(0,8).map(({m,on,nw})=>{const p=px(m);return row(ic(m.img,m.t),'<a href="'+E(m.url)+'" target="_blank" rel="noopener">'+E(m.t)+'</a><small>'+ch(m.top)+on.length+'/'+(m.tr||[]).filter(t=>!t.ex).length+' agree · <span class="g">+'+nw.length+' new today</span> ('+nw.slice(0,3).map(t=>E(t.n)).join(', ')+(nw.length>3?'…':'')+')</small>',
+  '<b>'+usdK(on.reduce((q,t)=>q+(+t.val||0),0))+'</b><small>'+(p==null?'':'now '+Math.round(p*100)+'¢')+'</small>')}).join('')||'<div class="db-e">No new consensus in the last 24h.</div>';
+ const c2=MVS.slice(0,8).map(o=>row(ic(o.img,o.t),'<a href="'+E(o.url)+'" target="_blank" rel="noopener">'+E(o.t)+'</a><small>'+ch(o.out)+o.ws.size+' trader'+(o.ws.size==1?'':'s')+' · bought '+usdK(o.buy)+(o.sell?' · sold '+usdK(o.sell):'')+'</small>',
+  '<b class="'+cl(o.net)+'">'+sgn(o.net)+'</b><small>'+(o.net>=0?'into ':'out of ')+E(o.out)+'</small>')).join('')||'<div class="db-e">No tracked-wallet trades in the last 24h.</div>';
+ const c3=RS.slice(0,8).map(({m,d})=>{const p=px(m),hd=(m.tr||[]).filter(t=>!t.ex),on=hd.filter(t=>t.side==m.top),tot=hd.reduce((q,t)=>q+(+t.val||0),0);return row(ic(m.img,m.t),'<a href="'+E(m.url)+'" target="_blank" rel="noopener">'+E(m.t)+'</a><small>'+ch(m.top)+on.length+'/'+hd.length+' on '+E(m.top)+' · '+(d==0?'<span class="r">ends today</span>':d==1?'ends tomorrow':'ends in 2 days')+'</small>',
+  '<b>'+usdK(tot)+'</b><small>'+(p==null?'':E(m.top)+' '+Math.round(p*100)+'¢')+'</small>')}).join('')||'<div class="db-e">Nothing smart money holds ends in the next 2 days.</div>';
+ const tr=t=>row('<span class="ph rd">'+E((String(t.n).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>','<a href="https://polymarket.com/@'+encodeURIComponent(t.n)+'" target="_blank" rel="noopener">'+E(t.n)+'</a><small>24h '+(t.d1==null?'—':'<span class="'+cl(t.d1)+'">'+sgn(t.d1)+'</span>')+'</small>','<b class="'+cl(t.w7)+'">'+sgn(t.w7)+'</b><small>7 days</small>');
+ const c4=TW.length?'<div class="db-two"><div><div class="db-sub">🔥 HOT</div>'+(HOT.map(tr).join('')||'<div class="db-e">No one up this week.</div>')+'</div><div><div class="db-sub">🧊 COLD</div>'+(COLD.map(tr).join('')||'<div class="db-e">No one down this week.</div>')+'</div></div>':'<div class="db-e">Weekly PnL appears after the next site refresh.</div>';
+ box.innerHTML='<div class="db-k"><div><span>New consensus</span><b>'+NC.length+'</b><small>markets, last 24h</small></div><div><span>Smart money net flow</span><b class="'+cl(inflow)+'">'+sgn(inflow)+'</b><small>buys − sells, last 24h</small></div><div><span>Resolving soon</span><b>'+RS.length+'</b><small>markets in 48h</small></div><div><span>Best this week</span><b class="g">'+(HOT[0]?E(HOT[0].n):'—')+'</b><small>'+(HOT[0]?sgn(HOT[0].w7)+' in 7 days':'')+'</small></div></div>'+
+  '<div class="db-g">'+card('New consensus','2+ tracked wallets agree, someone joined today',c1)+card('Biggest smart-money moves','net buys − sells, last 24h',c2)+card('Resolving soon','smart money positions ending in 48h',c3)+card('Hot & cold streaks','tracked wallets by 7-day PnL',c4)+'</div>'}
 function openStrength(url){view('strength');const q=document.getElementById('msq'),f=document.getElementById('msf');if(!q||!f)return;q.value=url;window.scrollTo(0,0);setTimeout(()=>{f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}))},0)}
 // Any market title -> Market Analysis in a new tab (the arrow / "Open on Polymarket" links still go to Polymarket).
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;const a=e.target.closest('a[href]');if(!a)return;
