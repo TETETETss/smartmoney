@@ -303,5 +303,15 @@
     "address": "0x4755188644460fc8140a18ccefc1e80b6a5e4158",
     "name": "",
     "min": 500
+  },
+  {
+    "address": "0x6c6578f2fa62b307d71e9c6fcc543dbce5bb3e45",
+    "name": "",
+    "min": 500
+  },
+  {
+    "address": "0x74957ea27ac4fbdee46d861fdae357859ff67fcf",
+    "name": "",
+    "min": 500
   }
 ]
