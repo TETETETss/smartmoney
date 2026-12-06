@@ -313,5 +313,25 @@
     "address": "0x74957ea27ac4fbdee46d861fdae357859ff67fcf",
     "name": "",
     "min": 500
+  },
+  {
+    "address": "0xc4567fe2a835b23f40db07f567ba0efbbdc98996",
+    "min": 500
+  },
+  {
+    "address": "0xc7d02944a76b9f83b199e9090ecc92c82d241f8a",
+    "min": 500
+  },
+  {
+    "address": "0x05ab749a8554fb7c852238c271d384bae6798145",
+    "min": 500
+  },
+  {
+    "address": "0x66e7ce01c6831b8a2503d09edd6167152ee68bcd",
+    "min": 500
+  },
+  {
+    "address": "0xf1ff40f082633619cd012bb96affb4ac7a645b03",
+    "min": 500
   }
 ]
