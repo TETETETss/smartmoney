@@ -238,6 +238,9 @@ tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
 .et .al{position:absolute;top:84px;color:#999;white-space:nowrap}
 .et .pill .pc{font-weight:400;opacity:.85}
 .et.sm{height:88px;margin:4px 6px 0}.et.sm .tl{font-size:9px}.et.sm .pill{font-size:10px;padding:1px 6px}
+.pfhb{background:none;border:0;padding:0 2px;color:#666;font:inherit;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}.prow:hover .pfhb,.pfhb:focus{opacity:1}.pfhb:hover{color:#f87171;text-decoration:underline}
+@media(hover:none){.pfhb{opacity:.8}}
+.pfhid .pfhr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #1c1c1c}.pfhid .pfhr .pmk{min-width:0}.pfhid .pfhr .tlk{font-size:14px}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
 th.szh{padding-left:6px!important}td.r:has(.szp){padding-left:4px}.szp.szsy{color:#86c99c}.szp.szsn{color:#d79a9a}.szp.szsx{color:#777}
@@ -1854,7 +1857,8 @@ function pfRender(){setTimeout(()=>pfBuys(PFCUR),0);
  const tv=pos.reduce((a,x)=>a+(+x.val||0),0),cost=pos.reduce((a,x)=>a+x.cost,0),win=pos.filter(x=>x.pl>0).length,maxV=Math.max(...pos.map(x=>+x.val||0),1);
  const cash=P.cash!=null?+P.cash:((typeof TRS!=='undefined'&&P.addr&&(TRS.find(t=>t.a&&t.a.toLowerCase()==P.addr.toLowerCase())||{}).cash)??null),PV=tv+(cash||0);
  const szp=v=>{const p=PV>0?(+v||0)/PV*100:0;return (p<10?p.toFixed(1):Math.round(p))+'%'};
- const groups={};pos.forEach(x=>(groups[x.cat]=groups[x.cat]||[]).push(x));
+ const hk=x=>x.cid||x.t,HID=LS.get('sm_pfhid',{}),hidPos=pos.filter(x=>HID[hk(x)]!=null).sort((x,y)=>(+y.val||0)-(+x.val||0)),vis=pos.filter(x=>HID[hk(x)]==null);
+ const groups={};vis.forEach(x=>(groups[x.cat]=groups[x.cat]||[]).push(x));
  const G=Object.entries(groups).map(([c,a])=>({c,a:a.sort((x,y)=>(+y.val||0)-(+x.val||0)),v:a.reduce((s,x)=>s+(+x.val||0),0),cost:a.reduce((s,x)=>s+x.cost,0)})).sort((a,b)=>b.v-a.v);
  if(PFTOP&&PFTOP!=='__new'&&!groups[PFTOP]) PFTOP=null;
  const d=s=>{if(!s) return '—';const x=new Date(s);return isNaN(x)?s:x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'})};
@@ -1886,12 +1890,16 @@ function pfRender(){setTimeout(()=>pfBuys(PFCUR),0);
   '<div class="pfleg"><span><i class="o"></i>Price they paid</span><span><i class="f"></i>Price now (going their way)</span><span><i class="f r"></i>Price now (going against them)</span><span>Line = 0¢ to 100¢</span><span>Bar = % of portfolio (positions + cash)</span></div>'+
   shown.map(g=>'<div class="xc"><div class="xh" style="margin-bottom:8px"><div class="xi">'+esc((String(g.c).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</div><span class="xt">'+esc(g.c)+'</span><span class="xs">'+g.a.length+' position'+(g.a.length==1?'':'s')+'</span><div class="xa"><span class="xl" style="font-size:13px;color:#ddd">'+usdK(g.v)+'</span><span class="xl">'+pnlPct(g.v,g.cost)+'</span></div></div>'+
    g.a.map(x=>{const img=x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<span class="mph">'+esc((String(x.t).match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</span>';
-    return '<div class="prow"><div class="pmk">'+img+'<div><a class="tlk" data-cid="'+esc(x.cid||'')+'" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><small><span class="side '+(x.side=='YES'?'sy':'sn')+'">'+esc(x.side)+'</span> · ends '+d(x.end)+'</small></div></div>'+
+    return '<div class="prow"><div class="pmk">'+img+'<div><a class="tlk" data-cid="'+esc(x.cid||'')+'" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><small><span class="side '+(x.side=='YES'?'sy':'sn')+'">'+esc(x.side)+'</span> · ends '+d(x.end)+' · <button type="button" class="pfhb" data-pfhide="'+esc(hk(x))+'" data-t="'+esc(x.t)+'" title="Hide this market (moves it to Hidden)">Hide</button></small></div></div>'+
      track(x)+'<div class="psz" title="'+usdK(x.val)+' of a '+usdK(PV)+' portfolio (positions + cash)"><b>'+usdK(x.val)+'</b><small>'+K(x.sh)+' shares</small>'+
       '<div class="szr"><div class="sb"><i style="width:'+Math.max(2,Math.min(100,PV>0?x.val/PV*100:0))+'%"></i></div><span>'+szp(x.val)+'</span></div></div>'+
-     '<div class="ppl"><b>'+pnlPct(x.val,x.cost)+'</b><small>vs cost</small></div></div>'}).join('')+'</div>').join('');
+     '<div class="ppl"><b>'+pnlPct(x.val,x.cost)+'</b><small>vs cost</small></div></div>'}).join('')+'</div>').join('')+
+  (PFTOP=='__new'?'':'<div class="xc pfhid"><div class="xh" style="margin-bottom:'+(hidPos.length?8:0)+'px"><div class="xi">'+XIC.grid+'</div><span class="xt">Hidden</span><span class="xs">'+(hidPos.length?hidPos.length+' market'+(hidPos.length==1?'':'s')+' hidden · saved until you move them back':'Nothing hidden · use Hide on any market to put it here')+'</span></div>'+
+   hidPos.map(x=>'<div class="pfhr"><div class="pmk"><div><a class="tlk" data-cid="'+esc(x.cid||'')+'" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><small><span class="side '+(x.side=='YES'?'sy':'sn')+'">'+esc(x.side)+'</span> · '+usdK(x.val)+' · '+pnlPct(x.val,x.cost)+' vs cost</small></div></div><button type="button" class="chip" data-pfunhide="'+esc(hk(x))+'">Move back</button></div>').join('')+'</div>');
 }
 document.getElementById('pfwrap')&&document.getElementById('pfwrap').addEventListener('click',e=>{
+ const hb=e.target.closest('[data-pfhide]');if(hb){e.preventDefault();const H=LS.get('sm_pfhid',{});H[hb.getAttribute('data-pfhide')]=hb.getAttribute('data-t')||1;LS.set('sm_pfhid',H);pfRender();return}
+ const ub=e.target.closest('[data-pfunhide]');if(ub){const H=LS.get('sm_pfhid',{});delete H[ub.getAttribute('data-pfunhide')];LS.set('sm_pfhid',H);pfRender();return}
  const all=e.target.closest('[data-pfall]');if(all){PFTOP=null;pfRender();return}
  const b=e.target.closest('[data-topic]');if(b){const t=b.getAttribute('data-topic');PFTOP=PFTOP===t?null:t;pfRender()}
 });
