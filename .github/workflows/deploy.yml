@@ -156,6 +156,7 @@ jobs:
           if [ -s mentions.json ]; then cp mentions.json dist/mentions.json; fi
           if [ -s scout.json ]; then cp scout.json dist/scout.json; fi
           if [ -s xindex.json ]; then cp xindex.json dist/xindex.json; fi
+          if [ -s profiles.json ]; then cp profiles.json dist/profiles.json; fi
           if [ -s hltop.json ]; then cp hltop.json dist/hltop.json; fi
           if [ -s trending.json ]; then cp trending.json dist/trending.json; fi
           if [ -s hlstate.json ]; then cp hlstate.json dist/hlstate.json; fi

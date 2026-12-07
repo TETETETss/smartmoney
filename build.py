@@ -91,21 +91,115 @@ def F(p, *names, default=None):
 def public_profile(addr):
     return get('https://gamma-api.polymarket.com/public-profile?address=' + addr, quiet=True) or {}
 
+# Polymarket's default "name" is the checksum address plus a timestamp, e.g.
+# 0x66E7…BcD1-1771870353938. That is not a name the trader chose.
+_ADDRISH = re.compile(r'^0x[0-9a-fA-F]{8,}')
+def looks_like_addr(s):
+    return bool(_ADDRISH.match(str(s or '').strip()))
+
+def good_label(*cands):
+    for c in cands:
+        c = str(c or '').strip()
+        if c and not looks_like_addr(c):
+            return c
+    return ''
+
+PROFILE_CACHE = 'profiles.json'
+_PROFILES = None
+
+def load_profile_cache():
+    """Local file, then the copy published with the previous deploy. A fresh CI checkout still reuses names."""
+    cache = {}
+    path = os.path.join(HERE, PROFILE_CACHE)
+    if os.path.exists(path):
+        try:
+            raw = json.load(open(path, encoding='utf-8'))
+            if isinstance(raw, dict):
+                cache.update({k.lower(): v for k, v in raw.items() if str(k).startswith('0x') and isinstance(v, dict)})
+        except Exception as e:
+            print('  profile cache unreadable', e)
+    remote = get(SITE_URL + '/' + PROFILE_CACHE + '?t=' + str(int(time.time())), quiet=True) or {}
+    if isinstance(remote, dict):
+        for k, v in remote.items():
+            if not str(k).startswith('0x') or not isinstance(v, dict):
+                continue
+            k = k.lower()
+            if k not in cache or int(v.get('at') or 0) > int((cache.get(k) or {}).get('at') or 0):
+                cache[k] = v
+    return cache
+
+def save_profile_cache(cache):
+    out = {k: v for k, v in cache.items() if str(k).startswith('0x') and isinstance(v, dict)}
+    json.dump(out, open(os.path.join(HERE, PROFILE_CACHE), 'w', encoding='utf-8'), separators=(',', ':'))
+
+def ensure_profiles(addrs):
+    """Fetch public profiles only for wallets we have not cached. Empty results are retried after 2 hours, not every run."""
+    global _PROFILES
+    if _PROFILES is None:
+        _PROFILES = load_profile_cache()
+    now = int(time.time())
+    need = []
+    for a in addrs:
+        a = a.lower()
+        hit = _PROFILES.get(a)
+        if hit and (hit.get('name') or now - int(hit.get('at') or 0) < 2 * 3600):
+            continue
+        need.append(a)
+    print(f'profiles: {len(set(x.lower() for x in addrs)) - len(need)} cached, fetching {len(need)}')
+    def one(a):
+        p = public_profile(a) or {}
+        raw = str(p.get('name') or '')
+        m = re.match(r'^(0x[0-9a-fA-F]{40})', raw)
+        # User-set name first. The address-shaped default is skipped so the pseudonym (Wee-Pig) wins.
+        name = good_label(p.get('name'), p.get('pseudonym'))
+        img = (p.get('profileImage') or p.get('profile_image') or '').strip()
+        return a, {'name': name, 'img': img, 'at': now, 'addr': m.group(1) if m else ''}
+    if need:
+        # Four at a time. get() already backs off on HTTP 429.
+        with cf.ThreadPoolExecutor(4) as ex:
+            for a, rec in ex.map(one, need):
+                _PROFILES[a] = rec
+        save_profile_cache(_PROFILES)
+    return _PROFILES
+
+def short_addr(addr, hint=''):
+    prof = (_PROFILES or {}).get(str(addr or '').lower()) or {}
+    core = prof.get('addr') or ''
+    if not core:
+        m = re.match(r'^(0x[0-9a-fA-F]{40})', str(hint or ''))
+        core = m.group(1) if m else str(addr or '')
+    if not core.startswith('0x') and not core.startswith('0X'):
+        core = '0x' + core
+    core = core[:42]
+    if len(core) < 10:
+        return core or '?'
+    return core[:6] + '…' + core[-4:]
+
+def display_name(addr, *hints):
+    """Prefer a real name, then the auto pseudonym. Address-shaped defaults become 0x66E7…BcD1."""
+    addr = str(addr or '').lower()
+    prof = (_PROFILES or {}).get(addr) or {}
+    name = good_label(*hints, prof.get('name'))
+    if name:
+        return name
+    return short_addr(addr, next((str(h) for h in hints if looks_like_addr(h)), ''))
+
 def name_of(addr, given):
-    if given: return given
-    p = public_profile(addr)
-    return p.get('name') or p.get('pseudonym') or addr[:6] + '…' + addr[-4:]
+    if given and not looks_like_addr(given):
+        return given
+    ensure_profiles([addr])
+    return display_name(addr, given)
 
 def wallet_avatars(W):
-    """Name -> Polymarket profile image. Missing pictures fall back to a letter in the page."""
-    print(f'\n== avatars: {len(W)} wallets ==')
-    with cf.ThreadPoolExecutor(8) as ex:
-        profs = list(ex.map(lambda w: public_profile(w['address']), W))
+    """Name -> Polymarket profile image. Uses the profile cache; missing pictures fall back to a letter."""
+    profs = ensure_profiles([w['address'] for w in W])
     av = {}
-    for w, p in zip(W, profs):
-        img = (p.get('profileImage') or p.get('profile_image') or '').strip()
-        name = w.get('name') or p.get('name') or p.get('pseudonym')
-        if name and img: av[name] = img
+    for w in W:
+        a = w['address'].lower()
+        img = ((profs.get(a) or {}).get('img') or '').strip()
+        name = display_name(a, w.get('name'))
+        if name and img and not looks_like_addr(name):
+            av[name] = img
     print(f'avatars: {len(av)} of {len(W)}')
     return av
 
@@ -234,6 +328,7 @@ def prefetch_positions(addrs):
 def build_group(W, min_value, label):
     print(f'\n== {label}: {len(W)} traders ==')
     prefetch_positions([w['address'] for w in W])
+    ensure_profiles([w['address'] for w in W])
     markets, traders = {}, []
     with cf.ThreadPoolExecutor(8) as ex:
         pnl_by = dict(zip([w['address'] for w in W], ex.map(lambda w: pnl_series(w['address']), W)))
@@ -243,7 +338,10 @@ def build_group(W, min_value, label):
         a = w['address']
         P = RAW[a] if a in RAW else positions(a)
         RAW[a] = P
-        n = w['name'] or next((F(p,'name') for p in P if F(p,'name')), None) or name_of(a, None); print('-', n)
+        pos_name = next((F(p,'name') for p in P if F(p,'name')), None)
+        pos_pseudo = next((F(p,'pseudonym') for p in P if F(p,'pseudonym')), None)
+        # wallets.json name, then a real name/pseudonym on the position, then the cached public profile.
+        n = display_name(a, w.get('name'), pos_pseudo, pos_name); print('-', n)
         # markets where this trader holds BOTH sides (hedged): leave the trader out of that market
         sides = {}
         for p in P:
@@ -480,7 +578,7 @@ def live_feed(addrs, names):
             cid = F(x, 'condition_id', 'conditionId') or ''
             if not cid: continue
             outcome = F(x, 'outcome') or ('Yes' if str(F(x, 'outcome_index', 'outcomeIndex')) == '0' else 'No')
-            trades.append({'a': addr, 'n': names.get(addr) or F(x, 'name') or F(x, 'pseudonym') or (addr[:6] + '…' + addr[-4:]),
+            trades.append({'a': addr, 'n': names.get(addr) or display_name(addr, F(x, 'pseudonym'), F(x, 'name')),
                 'avatar': F(x, 'profile_image', 'profileImage') or '', 'cid': cid, 't': F(x, 'title', 'market_title', 'question') or 'Market',
                 'slug': F(x, 'slug', 'market_slug') or '', 'ev': F(x, 'event_slug', 'eventSlug') or '', 'img': F(x, 'icon', 'image') or '',
                 'side': side, 'out': outcome, 'shares': shares, 'price': price, 'usd': usd, 'ts': ts})
@@ -586,7 +684,7 @@ def _yes_price(cid):
     return None if no_px is None else 1 - no_px
 
 def _flow_meta(b, x, addr, names, ts):
-    b['names'][addr] = names.get(addr) or F(x, 'name') or F(x, 'pseudonym') or (addr[:6] + '…' + addr[-4:])
+    b['names'][addr] = names.get(addr) or display_name(addr, F(x, 'pseudonym'), F(x, 'name'))
     av = F(x, 'profile_image', 'profileImage') or ''
     if av: b['avatar'][addr] = av
     if ts >= b['ts']:
@@ -731,7 +829,7 @@ def weekly(addrs, names):
                 val = sh * px
             avg = _num(F(p, 'avg_price', 'avgPrice')) or 0
             b = books.setdefault(cid, {'t': '', 'url': '', 'img': '', 'tr': {}})
-            name = names.get(str(addr).lower()) or F(p, 'name') or (str(addr)[:6])
+            name = names.get(str(addr).lower()) or display_name(str(addr).lower(), F(p, 'pseudonym'), F(p, 'name'))
             slot = b['tr'].get((str(addr).lower(), side))
             if slot:
                 slot['sh'] += sh
@@ -846,7 +944,7 @@ def main():
     W = load_wallets('wallets.json')
     D, T, ok = build_group(W, MIN_VALUE, 'Markets')
     CH = charts(D, W, T) if ok and os.environ.get('NO_CHARTS') != '1' else {}
-    names = {w['address']: w['name'] for w in W if w.get('name')}
+    names = {t['a']: t['n'] for t in T if t.get('a') and t.get('n')}
     addrs = [w['address'] for w in W]
     prefetch_positions(addrs)
     LIVE = live_feed(addrs, names)
