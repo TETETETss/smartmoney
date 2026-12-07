@@ -1157,6 +1157,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .sc-k{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #222;border-bottom:1px solid #222;margin:14px 0 10px}.sc-k div{padding:10px 0 10px 10px;border-left:1px solid #222}.sc-k div:first-child{border-left:0;padding-left:0}
 .sc-k small{display:block;color:#777;font:10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.sc-k span{font-size:17px}.sc-k .g{color:#4ade80}.sc-k .r{color:#f87171}
 .sc-c svg{width:100%;height:80px;display:block}.sc-m{display:flex;justify-content:space-between;color:#777;font:11px ui-monospace,monospace;margin-top:6px}
+.sc-cat{display:flex;gap:6px;margin:0 0 12px}.sc-cat button{border:1px solid #2a2a2a;border-radius:999px;padding:4px 10px;background:none;color:#888;font-size:11.5px;cursor:pointer}.sc-cat button:hover{color:#ddd;border-color:#555}.sc-cat button.on{background:#fff;color:#000;border-color:#fff}
 .sc-grp{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.sc-grp button{border:1px solid #2a2a2a;border-radius:10px;padding:6px 12px;background:none;color:#999;font-size:12px;cursor:pointer}.sc-grp button:hover{border-color:#555;color:#ddd}.sc-grp button.on{border-color:#e8e8e8;color:#fff}.sc-grp b{color:#eee;font-weight:600;margin-left:6px}
 .sc-empty{color:#777;padding:30px 0}.sc-foot{color:#666;font-size:12px;line-height:1.6;margin-top:22px;max-width:900px}.sc-foot b{color:#999;font-weight:500}
 .sc-more{margin:18px auto 0;display:block;background:#151515;border:1px solid #2a2a2a;color:#ccc;border-radius:999px;padding:9px 18px;cursor:pointer}
@@ -1233,6 +1234,7 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
      <label class="sc-ck"><input type="checkbox" id="scnt" onchange="scR()"> Hide tracked</label>
     <div id="scgrp" class="sc-grp"></div>
     </div>
+    <div id="sccat" class="sc-grp"></div>
     <div id="scout" class="sc-grid"><div class="sc-empty">Loading…</div></div>
     <div class="sc-foot">Candidates come from Polymarket's leaderboards. <b>Drawdown</b> = the worst fall from a running high, as a share of the best PnL the wallet ever reached. <b>Steadiness</b> = how close the PnL curve is to a straight upward line (100 = perfectly steady). <b>Up weeks</b> = share of weeks that ended higher. The list grows every update; each wallet is re-measured every few days. Not trade advice.</div>
    </div>
@@ -1660,6 +1662,10 @@ function scSpark(v){if(!v||v.length<2)return '';const mn=Math.min(0,...v),mx=Mat
  const d=v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join(' ');const up=v[v.length-1]>=v[0],c=up?'#4ade80':'#f87171';
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${c}" opacity=".12"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 let PGRP=null;
+let SCCAT=LS.get('sm_scout_cat',{});if(typeof SCCAT!='object'||Array.isArray(SCCAT))SCCAT={};
+const SCATS=['Sports','Crypto','Potential'];let SCV=null;
+function scCat(a,c){if(SCCAT[a]===c)delete SCCAT[a];else SCCAT[a]=c;LS.set('sm_scout_cat',SCCAT);scR()}
+function scCatView(c){SCV=SCV===c?null:c;SCN=30;scR()}
 const SCG=[['Under $100K',w=>w.pnl>=SCMIN&&w.pnl<1e5],['Over $100K',w=>w.pnl>=1e5],['Over $500K',w=>w.pnl>=5e5],['Over $1M',w=>w.pnl>=1e6]];
 function scGrp(i){PGRP=PGRP===i?null:i;SCN=30;scR()}
 function scR(){const out=document.getElementById('scout');if(!out)return;
@@ -1669,8 +1675,9 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
  chip('scsort','s',[['steady','Steadiest'],['pnl','Profit'],['p30','30d profit'],['dd','Smallest drawdown']],SCS);
  if(!SC||!SC.w){out.innerHTML='<div class="sc-empty">The scout list is still being built. It appears after the next site update (about 10 minutes).</div>';return}
  const tracked=new Set((typeof TRS!='undefined'?TRS:[]).map(t=>String(t.a||'').toLowerCase())),hideT=document.getElementById('scnt').checked;
- let L=SC.w.filter(w=>!SCX[w.a]&&(PGRP==null?w.pnl>=SCMIN:SCG[PGRP][1](w))&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
+ let L=SC.w.filter(w=>!SCX[w.a]&&(!SCV||SCCAT[w.a]===SCV)&&(PGRP==null?w.pnl>=SCMIN:SCG[PGRP][1](w))&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
   {const base=SC.w.filter(w=>!SCX[w.a]&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
+  const cc=document.getElementById('sccat');if(cc)cc.innerHTML=SCATS.map(c=>`<button class="${SCV===c?'on':''}" onclick="scCatView('${c}')">${c}<b>${Object.values(SCCAT).filter(x=>x===c).length}</b></button>`).join('');
   document.getElementById('scgrp').innerHTML=SCG.map(([l,f],i)=>`<button class="${PGRP===i?'on':''}" onclick="scGrp(${i})">${l}<b>${base.filter(f).length}</b></button>`).join('')+(PGRP==null?'':'<button onclick="scGrp(PGRP)">Clear</button>')}
  const sc=w=>w.r2*(1-Math.min(1,w.dd));
  L.sort(SCS=='pnl'?(a,b)=>b.pnl-a.pnl:SCS=='p30'?(a,b)=>b.p30-a.p30:SCS=='dd'?(a,b)=>a.dd-b.dd||b.pnl-a.pnl:(a,b)=>sc(b)-sc(a));
@@ -1678,12 +1685,13 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
  const E=x=>String(x||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c]),M=(v,sg)=>(sg&&v>0?'+':v<0?'-':'')+usdK(Math.abs(v)).replace('$','$');
  out.innerHTML=L.length?L.slice(0,SCN).map((w,i)=>{const nm=w.n||w.a.slice(0,6)+'…'+w.a.slice(-4);
   return `<div class="sc-c"><div class="sc-h"><span class="rk">${i+1}</span>${w.img?`<img src="${E(w.img)}" loading="lazy" alt="" referrerpolicy="no-referrer">`:`<span class="ph">${E(nm.replace(/^0x/,'')[0]||'?').toUpperCase()}</span>`}<b title="${E(w.a)}">${E(nm)}</b>${tracked.has(w.a)?'<span class="tk">TRACKED</span>':''}<button class="sc-x" title="Remove this wallet from Scout for good" onclick="scHide('${w.a}','${E(nm).replace(/'/g,'')}')">✕</button><button class="sc-go" title="Open in Wallet Lookup" onclick="wlTab('${w.a}')">↗</button></div>
+   <div class="sc-cat">${SCATS.map(c=>`<button class="${SCCAT[w.a]===c?'on':''}" onclick="scCat('${w.a}','${c}')">${c}</button>`).join('')}</div>
    <div class="sc-k"><div><small>All-time</small><span class="g">${M(w.pnl,1)}</span></div><div><small>30 days</small><span class="${w.p30>=0?'g':'r'}">${M(w.p30,1)}</span></div><div><small>Drawdown</small><span>${Math.round(w.dd*100)}%</span></div><div><small>Steady</small><span>${Math.round(w.r2*100)}</span></div></div>
    ${scSpark(w.spark)}<div class="sc-m"><span>${w.days}d of history</span><span>${Math.round(w.up*100)}% up weeks</span><span>${w.cdd<.02?'at its high':Math.round(w.cdd*100)+'% below high'}</span>${w.x?`<a href="https://x.com/${E(w.x)}" target="_blank" rel="noopener" style="color:#888">@${E(w.x)}</a>`:''}</div></div>`}).join('')+(L.length>SCN?'':''):'<div class="sc-empty">No wallets match these filters. Try a bigger drawdown or a lower profit.</div>';
  if(L.length>SCN)out.insertAdjacentHTML('afterend','');
  let mb=document.getElementById('scmore');if(!mb){mb=document.createElement('button');mb.id='scmore';mb.className='sc-more';mb.onclick=()=>{SCN+=30;scR()};out.after(mb)}
  mb.style.display=L.length>SCN?'':'none';
- let hx=document.getElementById('schid');if(!hx){hx=document.createElement('div');hx.id='schid';hx.className='sc-hid'}document.querySelector('.sc-bar').after(hx);
+ let hx=document.getElementById('schid');if(!hx){hx=document.createElement('div');hx.id='schid';hx.className='sc-hid'}document.getElementById('sccat').after(hx);
  const hk=Object.keys(SCX);hx.innerHTML=hk.length?`<div class="sc-hdr"><span>Hidden · ${hk.length}</span><a href="#" onclick="document.getElementById('schl').hidden=!document.getElementById('schl').hidden;return false">show / hide</a><a href="#" onclick="if(confirm('Bring back all hidden wallets?'))scUnhide();return false">restore all</a></div><div id="schl" hidden>${hk.map(a=>{const v=SCX[a],nm=v===1?'':String(v).replace(/[<>&]/g,'');return `<div class="sc-hr"><span>${nm||'Wallet'}</span><small>${a.slice(0,6)}…${a.slice(-4)}</small><a href="#" onclick="scUnhide('${a}');return false">restore</a></div>`}).join('')}</div>`:'';mb.textContent=`Show more (${L.length-SCN} more)`}
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
