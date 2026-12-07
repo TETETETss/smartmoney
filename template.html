@@ -1157,7 +1157,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .sc-k{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #222;border-bottom:1px solid #222;margin:14px 0 10px}.sc-k div{padding:10px 0 10px 10px;border-left:1px solid #222}.sc-k div:first-child{border-left:0;padding-left:0}
 .sc-k small{display:block;color:#777;font:10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.sc-k span{font-size:17px}.sc-k .g{color:#4ade80}.sc-k .r{color:#f87171}
 .sc-c svg{width:100%;height:80px;display:block}.sc-m{display:flex;justify-content:space-between;color:#777;font:11px ui-monospace,monospace;margin-top:6px}
-.sc-grp{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.sc-grp span{border:1px solid #2a2a2a;border-radius:10px;padding:6px 12px;color:#999;font-size:12px}.sc-grp b{color:#eee;font-weight:600;margin-left:6px}
+.sc-grp{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.sc-grp button{border:1px solid #2a2a2a;border-radius:10px;padding:6px 12px;background:none;color:#999;font-size:12px;cursor:pointer}.sc-grp button:hover{border-color:#555;color:#ddd}.sc-grp button.on{border-color:#e8e8e8;color:#fff}.sc-grp b{color:#eee;font-weight:600;margin-left:6px}
 .sc-empty{color:#777;padding:30px 0}.sc-foot{color:#666;font-size:12px;line-height:1.6;margin-top:22px;max-width:900px}.sc-foot b{color:#999;font-weight:500}
 .sc-more{margin:18px auto 0;display:block;background:#151515;border:1px solid #2a2a2a;color:#ccc;border-radius:999px;padding:9px 18px;cursor:pointer}
 tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!important}
@@ -1659,6 +1659,9 @@ function scSet(k,v){if(k=='min'){SCMIN=v;LS.set('sm_scmin',v)}if(k=='dd'){SCDD=v
 function scSpark(v){if(!v||v.length<2)return '';const mn=Math.min(0,...v),mx=Math.max(...v),W=300,H=80,X=i=>i/(v.length-1)*W,Y=y=>H-4-(y-mn)/((mx-mn)||1)*(H-8);
  const d=v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join(' ');const up=v[v.length-1]>=v[0],c=up?'#4ade80':'#f87171';
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${c}" opacity=".12"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+let PGRP=null;
+const SCG=[['Under $100K',w=>w.pnl>=SCMIN&&w.pnl<1e5],['Over $100K',w=>w.pnl>=1e5],['Over $500K',w=>w.pnl>=5e5],['Over $1M',w=>w.pnl>=1e6]];
+function scGrp(i){PGRP=PGRP===i?null:i;SCN=30;scR()}
 function scR(){const out=document.getElementById('scout');if(!out)return;
  const chip=(id,k,opts,cur)=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" onclick="scSet('${k}',${typeof v=='string'?"'"+v+"'":v})">${l}</button>`).join('')};
  chip('scmin','min',[[20000,'$20K'],[50000,'$50K'],[100000,'$100K'],[500000,'$500K']],SCMIN);
@@ -1666,10 +1669,9 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
  chip('scsort','s',[['steady','Steadiest'],['pnl','Profit'],['p30','30d profit'],['dd','Smallest drawdown']],SCS);
  if(!SC||!SC.w){out.innerHTML='<div class="sc-empty">The scout list is still being built. It appears after the next site update (about 10 minutes).</div>';return}
  const tracked=new Set((typeof TRS!='undefined'?TRS:[]).map(t=>String(t.a||'').toLowerCase())),hideT=document.getElementById('scnt').checked;
- let L=SC.w.filter(w=>!SCX[w.a]&&w.pnl>=SCMIN&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
- {const B=[['Under $100K',w=>w.pnl>=SCMIN&&w.pnl<1e5],['Over $100K',w=>w.pnl>=1e5],['Over $500K',w=>w.pnl>=5e5],['Over $1M',w=>w.pnl>=1e6]];
-  const base=SC.w.filter(w=>!SCX[w.a]&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
-  document.getElementById('scgrp').innerHTML=B.map(([l,f])=>`<span>${l}<b>${base.filter(f).length}</b></span>`).join('')}
+ let L=SC.w.filter(w=>!SCX[w.a]&&(PGRP==null?w.pnl>=SCMIN:SCG[PGRP][1](w))&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
+  {const base=SC.w.filter(w=>!SCX[w.a]&&w.dd<=SCDD&&w.r2>0&&(!hideT||!tracked.has(w.a)));
+  document.getElementById('scgrp').innerHTML=SCG.map(([l,f],i)=>`<button class="${PGRP===i?'on':''}" onclick="scGrp(${i})">${l}<b>${base.filter(f).length}</b></button>`).join('')+(PGRP==null?'':'<button onclick="scGrp(PGRP)">Clear</button>')}
  const sc=w=>w.r2*(1-Math.min(1,w.dd));
  L.sort(SCS=='pnl'?(a,b)=>b.pnl-a.pnl:SCS=='p30'?(a,b)=>b.p30-a.p30:SCS=='dd'?(a,b)=>a.dd-b.dd||b.pnl-a.pnl:(a,b)=>sc(b)-sc(a));
  const ago=Math.round((Date.now()/1000-SC.built)/60);document.getElementById('scline').textContent=`POLYMARKET · ${SC.n} PROFITABLE WALLETS MEASURED · UPDATED ${ago<60?ago+' MIN':Math.round(ago/60)+'H'} AGO`;
