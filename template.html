@@ -1683,7 +1683,7 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
  if(L.length>SCN)out.insertAdjacentHTML('afterend','');
  let mb=document.getElementById('scmore');if(!mb){mb=document.createElement('button');mb.id='scmore';mb.className='sc-more';mb.onclick=()=>{SCN+=30;scR()};out.after(mb)}
  mb.style.display=L.length>SCN?'':'none';
- let hx=document.getElementById('schid');if(!hx){hx=document.createElement('div');hx.id='schid';hx.className='sc-hid';mb.after(hx)}
+ let hx=document.getElementById('schid');if(!hx){hx=document.createElement('div');hx.id='schid';hx.className='sc-hid'}document.getElementById('scgrp').after(hx);
  const hk=Object.keys(SCX);hx.innerHTML=hk.length?`<div class="sc-hdr"><span>Hidden · ${hk.length}</span><a href="#" onclick="document.getElementById('schl').hidden=!document.getElementById('schl').hidden;return false">show / hide</a><a href="#" onclick="if(confirm('Bring back all hidden wallets?'))scUnhide();return false">restore all</a></div><div id="schl" hidden>${hk.map(a=>{const v=SCX[a],nm=v===1?'':String(v).replace(/[<>&]/g,'');return `<div class="sc-hr"><span>${nm||'Wallet'}</span><small>${a.slice(0,6)}…${a.slice(-4)}</small><a href="#" onclick="scUnhide('${a}');return false">restore</a></div>`}).join('')}</div>`:'';mb.textContent=`Show more (${L.length-SCN} more)`}
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
