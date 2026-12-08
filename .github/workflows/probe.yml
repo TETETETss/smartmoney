@@ -8,8 +8,10 @@ jobs:
     steps:
       - run: |
           set +e
-          A=0xb7ef580a13f0463561170074bece5fb7bbd3812c
-          echo "=== profile"; curl -s "https://gamma-api.polymarket.com/public-profile?address=$A" | jq -c '{name,pseudonym,xUsername,proxyWallet,createdAt}'
-          echo "=== stats"; curl -s "https://data-api.polymarket.com/v2/user-stats?user=$A" | jq -c '.data|{trades,biggest_win,join_date,pnl:.all_time_pnl.economic_pnl,vol:.all_time_pnl.volume}'
-          echo "=== value"; curl -s "https://data-api.polymarket.com/v2/value?user=$A" | jq -c '.data.value'
-          echo "=== positions"; curl -s "https://data-api.polymarket.com/v2/positions?user=$A&limit=200" | jq -c '[.data[]?|.current_value|tonumber?]|{n:length,over500:(map(select(.>=500))|length),over100:(map(select(.>=100))|length)}'
+          J=https://api.jup.ag/prediction/v1
+          for p in all_time monthly weekly; do echo "=== $p"; curl -s "$J/leaderboards?period=$p&metric=pnl&limit=100" | jq -c '{n:(.data|length),keys:(.data[0]|keys),top:[.data[0:3][]|{realizedPnlUsd,totalVolumeUsd,predictionsCount,winRatePct}],pnls:[.data[]|.realizedPnlUsd|tonumber|./1e6|floor]}' | head -c 3000; echo; done
+          W=$(curl -s "$J/leaderboards?period=all_time&metric=pnl&limit=5" | jq -r '.data[2].ownerPubkey')
+          echo "=== profile $W"; curl -s "$J/profiles/$W" | head -c 800; echo
+          echo "=== history"; curl -s "$J/history?ownerPubkey=$W&start=0&end=100" | jq -c '{n:(.data|length),first:(.data[-1].timestamp),last:(.data[0].timestamp),closes:([.data[]|select(.realizedPnl!=null)]|length),keys:(.data[0]|keys)}'
+          echo "=== pnl-history?"; for path in "profiles/$W/pnl-history?interval=all" "profiles/$W/pnl?period=all_time" "pnl-history?ownerPubkey=$W"; do echo "-- $path"; curl -s -o /tmp/o -w "%{http_code} " "$J/$path"; head -c 400 /tmp/o; echo; done
+          echo "=== leaderboard page"; curl -s -A "Mozilla/5.0" "https://jup.ag/prediction/leaderboard?period=all_time&sort=pnl" | grep -o 'api[^"]*leaderboard[^"]*' | sort -u | head
