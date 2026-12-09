@@ -963,6 +963,10 @@ def main():
     except Exception as e:
         print('  mentions failed', e)
     try:
+        import elontop; elontop.main()
+    except Exception as e:
+        print('  elontop failed', e)
+    try:
         x_index(addrs)
     except Exception as e:
         print('  X index failed', e)

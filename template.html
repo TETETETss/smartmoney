@@ -920,6 +920,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 #v-posts .pw-tb td{text-align:right;padding:8px;border-bottom:1px solid #191919;white-space:nowrap}#v-posts .pw-tb th:first-child,#v-posts .pw-tb td:first-child{text-align:left;white-space:normal}
 #v-posts .pw-tb td:first-child a{color:#eee;text-decoration:none}#v-posts .pw-tb td:first-child a:hover{text-decoration:underline}#v-posts .pw-tb td:first-child small{display:block;color:#777;font-size:11.5px;margin-top:2px}
 #v-posts .pw-s{font:700 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:1px 6px;border-radius:4px}#v-posts .pw-s.y{color:#4ade80;background:#14301e}#v-posts .pw-s.n{color:#f87171;background:#3a1616}
+#v-posts .pw-empty{display:flex;align-items:center;gap:12px;padding:10px 16px!important}#v-posts .pw-empty a.nm{color:#ddd;font-weight:600;text-decoration:none}#v-posts .et-w{border:1px solid #333;background:none;color:#aaa;border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer}#v-posts .et-w.on{background:#fff;color:#000;border-color:#fff}#v-posts .et a{color:#eee;text-decoration:none}#v-posts .et a:hover{text-decoration:underline}
 #v-posts .pw-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}#v-posts .pw-hd a.nm{color:#eee;font-weight:600;font-size:15px;text-decoration:none}#v-posts .pw-hd a.nm:hover{text-decoration:underline}
 #v-posts .pw-hd .st{display:flex;gap:18px;margin-left:auto;font-size:12px;color:#888}#v-posts .pw-hd .st b{color:#eee;font-weight:600;margin-left:5px}
 #v-posts .pw-tg{background:none;border:1px solid #333;color:#aaa;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}#v-posts .pw-tg:hover{color:#fff;border-color:#555}
@@ -3481,7 +3482,19 @@ function pcDashWire(){pcPace();pcWeeks();pcHours();const sm=pc$('#pcspm');if(sm)
   ev.querySelectorAll('.pc-evx').forEach(b=>b.onclick=()=>{const u=pcEvLoad();u.splice(+b.dataset.u,1);pcEvSave(u);ev.innerHTML=pcEvents();wire()})};wire()}
 
 /* Watched wallets on Post Counts: live open positions, refreshed with the page */
-const PC_WATCH=[{a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'}];
+const PC_BASE=[{a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'}];
+let PC_WATCH=PC_BASE.slice(),ET=null,ETW=LS.get('sm_pcw',null);
+const etName=w=>w.n||w.a.slice(0,6)+'…'+w.a.slice(-4);
+function pcWatchSet(){const top=ET&&ET.w||[],pick=ETW||top.slice(0,5).map(w=>w.a),by=Object.fromEntries(top.map(w=>[w.a,w]));
+ PC_WATCH=PC_BASE.concat(pick.filter(a=>!PC_BASE.some(b=>b.a==a)).map(a=>({a,n:by[a]?etName(by[a]):a.slice(0,6)+'…'+a.slice(-4)})))}
+async function etLoad(){try{ET=await fetch('elontop.json?t='+Date.now()).then(r=>r.ok?r.json():null)}catch(e){ET=null}pcWatchSet();pcWatchLoad();const b=pc$('#pctop');if(b)b.innerHTML=etTable()}
+function etWatch(a){const top=ET&&ET.w||[];let L=ETW||top.slice(0,5).map(w=>w.a);L=L.includes(a)?L.filter(x=>x!=a):L.concat(a);ETW=L;LS.set('sm_pcw',L);pcWatchSet();pcWatchLoad();const b=pc$('#pctop');if(b)b.innerHTML=etTable()}
+function etTable(){if(!ET||!ET.w)return '<div class="pc-mut" style="padding:12px 4px">The list is still being built. It fills in over the next few site updates.</div>';
+ if(!ET.w.length)return `<div class="pc-mut" style="padding:12px 4px">Reading resolved markets (${ET.markets} so far)… the list appears after a few site updates.</div>`;
+ const on=new Set(PC_WATCH.map(w=>w.a));
+ return `<div class="pc-box et"><table class="pw-tb"><tr><th>#</th><th>Trader</th><th>Profit</th><th>Markets</th><th>Won</th><th>Volume</th><th></th></tr>${ET.w.slice(0,PC.etn||15).map((w,i)=>`<tr><td class="pc-mut">${i+1}</td><td><a href="#" onclick="waTab('${w.a}');return false" title="${w.a}">${pcEsc(etName(w))}</a></td><td class="g">+${usdK(w.pnl)}</td><td>${w.m}</td><td>${Math.round(w.win/w.m*100)}%</td><td>${usdK(w.vol)}</td><td><button class="et-w${on.has(w.a)?' on':''}" onclick="etWatch('${w.a}')">${on.has(w.a)?'Watching':'Watch'}</button></td></tr>`).join('')}</table>
+ ${ET.w.length>(PC.etn||15)?`<button class="pc-more" onclick="PC.etn=(PC.etn||15)+15;pc$('#pctop').innerHTML=etTable()">Show more</button>`:''}
+ <div class="pc-mut" style="font-size:12px;margin-top:8px">Profit on ${ET.markets} resolved Elon post-count markets since ${ET.since} (${ET.min_markets}+ markets each). Worked out from every trade: sells − buys + shares held × final payout. Close, not exact.</div></div>`}
 PC.wp={};PC.wall={};
 const pcIsPost=t=>/tweets?|posts?\b|truth social|# of/i.test(t);
 async function pcWatchLoad(){await Promise.all(PC_WATCH.map(async w=>{try{const g=(o,...k)=>{for(const x of k)if(o&&o[x]!=null&&o[x]!=='')return o[x]};let raw=[],cur=null;
@@ -3491,14 +3504,15 @@ async function pcWatchLoad(){await Promise.all(PC_WATCH.map(async w=>{try{const 
    return{t,ev,u:'https://polymarket.com/event/'+(ev&&ev!=slug?ev+'/':'')+slug,side:ot,sh,avg,now,val:+g(p,'current_value','currentValue')||sh*now,end:String(g(p,'end_date','endDate')||'').slice(0,10)}}).filter(x=>x.sh>0.5&&x.now>0.001&&x.now<0.999);
   PC.wp[w.a]={at:Date.now(),pos,err:''}}catch(e){PC.wp[w.a]=Object.assign(PC.wp[w.a]||{pos:[]},{err:'Could not load positions ('+e.message+')'})}}));
  const box=pc$('#pcwatch');if(box)box.innerHTML=pcWatch()}
-function pcWatch(){const who=PC.f=='trump'?/trump/i:/elon|musk/i,K=v=>usdK(Math.abs(v));
- return PC_WATCH.map(w=>{const W=PC.wp[w.a];if(!W)return `<div class="pc-box"><div class="pw-hd"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">Loading positions…</span></div></div>`;
+function pcWatch(){const who=PC.f=='trump'?/trump/i:/elon|musk/i,K=v=>usdK(Math.abs(v)),has=w=>{const W=PC.wp[w.a];return W&&W.pos.some(p=>pcIsPost(p.t)&&who.test(p.t))?0:1};
+ return PC_WATCH.slice().sort((x,y)=>has(x)-has(y)).map(w=>{const W=PC.wp[w.a];if(!W)return `<div class="pc-box"><div class="pw-hd"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">Loading positions…</span></div></div>`;
   const all=PC.wall[w.a],mine=W.pos.filter(p=>pcIsPost(p.t)&&who.test(p.t)),rows=(all?W.pos:mine).slice().sort((x,y)=>(x.end||'9').localeCompare(y.end||'9')||x.t.localeCompare(y.t)),other=W.pos.length-mine.length;
   const tv=rows.reduce((q,p)=>q+p.val,0),tp=rows.reduce((q,p)=>q+(p.val-p.sh*p.avg),0);
   const tr=rows.map(p=>{const pl=p.val-p.sh*p.avg,pc=p.avg>0?(p.now-p.avg)/p.avg*100:null,m=p.t.match(/(\d[\d,]*\s*[-–]\s*\d[\d,]*|\d[\d,]*\s*\+|(?:less|fewer) than \d+|\d+ or (?:more|fewer))/i);
    return `<tr><td><a href="${pcEsc(p.u)}" target="_blank" rel="noopener">${pcEsc(m?m[0]+' posts':p.t)}</a><small>${pcEsc(m?p.t.replace(/^Will\s+/i,'').replace(/\?$/,''):(p.end?'ends '+p.end:''))}</small></td>
     <td><span class="pw-s ${/^no$/i.test(p.side)?'n':'y'}">${pcEsc(p.side.toUpperCase())}</span></td><td>${p.sh>=1e3?(p.sh/1e3).toFixed(1)+'K':Math.round(p.sh)}</td><td>${Math.round(p.avg*100)}¢</td><td>${Math.round(p.now*100)}¢</td><td>${usdK(p.val)}</td>
     <td class="${pl>=0?'g':'r'}" title="${pc==null?'':(pc>=0?'+':'')+pc.toFixed(1)+'%'}">${pl>=0?'+':'−'}${K(pl)}</td></tr>`}).join('');
+  if(!rows.length&&!all&&!W.err)return `<div class="pc-box pw-empty"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">no open ${PC.f=='trump'?'Trump':'Elon'} post positions</span>${other>0?`<button class="pw-tg" data-a="${w.a}">Show all ${W.pos.length} positions</button>`:''}</div>`;
   return `<div class="pc-box"><div class="pw-hd"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">${w.a.slice(0,6)}…${w.a.slice(-4)} · updated ${new Date(W.at||Date.now()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
    ${other>0||all?`<button class="pw-tg" data-a="${w.a}">${all?'Only '+(PC.f=='trump'?'Trump':'Elon')+' post markets':'Show all '+W.pos.length+' positions'}</button>`:''}
    <div class="st"><span>Positions<b>${rows.length}</b></span><span>Value<b>${usdK(tv)}</b></span><span>Open PnL<b class="${tp>=0?'g':'r'}" style="color:${tp>=0?'#4ade80':'#f87171'}">${tp>=0?'+':'−'}${K(tp)}</b></span></div></div>
@@ -3528,6 +3542,7 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
   ${pcDash()}
   <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Live open positions</span></div>
   <div id="pcwatch">${pcWatch()}</div>
+  ${PC.f=='trump'?'':`<div class="pc-h"><b>Top Elon post traders</b><span class="pc-mut">Most profit on resolved Elon post-count markets · Watch adds them above</span></div><div id="pctop">${etTable()}</div>`}
   <div class="pc-h"><b>Biggest gaps right now</b><span class="pc-mut">Model vs market, 4+ points, where you can trade at that price</span></div>
   <div class="pc-edges">${eh||`<div class="pc-mut" style="padding:14px 4px">${PC.busy&&!PC.cards.length?'Loading…':'No gaps of 4+ points right now'}</div>`}</div>
   <div class="pc-h"><b>Markets</b><span class="pc-mut">${cards.length} open · sorted by end time</span></div>
@@ -3538,7 +3553,7 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  if(!box.pwW){box.pwW=1;box.addEventListener('click',e=>{const b=e.target.closest('.pw-tg');if(!b)return;PC.wall[b.dataset.a]=!PC.wall[b.dataset.a];pc$('#pcwatch').innerHTML=pcWatch()});}
  try{pcDashWire()}catch(e){console.error(e)}
  const u=pc$('#pcupd');if(u)u.textContent=PC.busy?'Updating…':PC.at?'Updated '+new Date(PC.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}
-function pcInit(){if(!pcInit.done){pcInit.done=1;
+function pcInit(){if(!pcInit.done){pcInit.done=1;etLoad();
  document.querySelectorAll('#v-posts .pc-f').forEach(b=>b.onclick=()=>{const g=b.dataset.g;PC[g]=b.dataset.v;document.querySelectorAll(`#v-posts .pc-f[data-g="${g}"]`).forEach(x=>x.classList.toggle('on',x===b));pcRender()});
  document.querySelectorAll('#v-posts .pc-tab').forEach(b=>b.onclick=()=>{PC.f=b.dataset.v;PC.sel=null;PC.hov=null;document.querySelectorAll('#v-posts .pc-tab').forEach(x=>x.classList.toggle('on',x===b));pcRender()});
  pc$('#pcref').onclick=()=>pcLoad(true);

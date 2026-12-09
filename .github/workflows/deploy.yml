@@ -155,6 +155,8 @@ jobs:
           if [ -s charts.json ]; then cp charts.json dist/charts.json; fi
           if [ -s mentions.json ]; then cp mentions.json dist/mentions.json; fi
           if [ -s scout.json ]; then cp scout.json dist/scout.json; fi
+          if [ -s elontop.json ]; then cp elontop.json dist/elontop.json; fi
+          if [ -s elonstate.json ]; then cp elonstate.json dist/elonstate.json; fi
           if [ -s xindex.json ]; then cp xindex.json dist/xindex.json; fi
           if [ -s profiles.json ]; then cp profiles.json dist/profiles.json; fi
           if [ -s hltop.json ]; then cp hltop.json dist/hltop.json; fi
