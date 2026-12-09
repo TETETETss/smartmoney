@@ -2411,7 +2411,7 @@ async function load(addr) {
   wa$('#wago').disabled = true;
   wa$('#waapp').innerHTML = `<div class="loading"><span class="spin"></span>Loading wallet ${addr.slice(0,6)}…${addr.slice(-4)}</div>`;
   Object.keys(S).forEach(k => delete S[k]);
-  S.addr = addr; S.tab = 'overview'; S.lbPeriod = 'all'; S.calMode = 'daily'; S.calUnit = '$';
+  S.addr = addr; S.flows = null; S.flowsFor = null; S.tab = 'overview'; S.lbPeriod = 'all'; S.calMode = 'daily'; S.calUnit = '$';
   try {
     const [stats, value, open, wins, losses, recentClosed, trades, pnl, lbAll, cash] = await Promise.all([
       safe(api('/v2/user-stats', {user: addr})),
@@ -2903,6 +2903,15 @@ wa$('#waf').addEventListener('submit', async e => {
 
 // ---------- shareable profit card: step line + closed-bet markers (market pictures) ----------
 // Line = user-pnl points (S.points). Markers/pins = closed positions already loaded (S.wins, S.losses, S.recentClosed).
+/* Deposits and withdrawals: stablecoin moves into/out of the wallet that are not trades, rewards,
+   redemptions, splits or merges (any tx that also moves outcome shares is skipped), netted per transaction
+   so USDC.e <-> pUSD conversions cancel out. Read from Polygon via Blockscout. */
+const FLOWS={},FLOW_ST=new Set(['0x2791bca1f2de4661ed88a30c99a7a9449aa84174','0x3c499c542cef5e3811e1192ce70d8cc03d5c3359','0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb']);
+async function walletFlows(a){a=a.toLowerCase();if(FLOWS[a])return FLOWS[a];
+ return FLOWS[a]=(async()=>{const all=async act=>{let out=[],sb=0;const seen=new Set();for(let i=0;i<40;i++){const r=await fetch(`https://polygon.blockscout.com/api?module=account&action=${act}&address=${a}&startblock=${sb}&page=1&offset=10000&sort=asc`).then(r=>r.json());const R=Array.isArray(r.result)?r.result:[];let add=0;for(const x of R){const k=x.hash+'|'+x.logIndex+'|'+(x.tokenID||'')+'|'+(x.value||x.tokenValue);if(!seen.has(k)){seen.add(k);out.push(x);add++}}if(R.length<10000||!add)break;sb=+R[R.length-1].blockNumber}return out};
+  const [T,N]=await Promise.all([all('tokentx'),all('token1155tx')]);const H=new Set(N.map(x=>x.hash)),by={};
+  T.forEach(x=>{if(!FLOW_ST.has(String(x.contractAddress).toLowerCase())||H.has(x.hash))return;if(/matchOrders|fillOrder|disperse/i.test(x.functionName||''))return;const o=by[x.hash]||(by[x.hash]={t:+x.timeStamp,v:0});o.v+=x.value/10**(+x.tokenDecimal||6)*(String(x.to).toLowerCase()==a?1:-1)});
+  return Object.values(by).filter(o=>Math.abs(o.v)>=1).sort((p,q)=>p.t-q.t)})().catch(e=>{delete FLOWS[a];throw e})}
 function drawPnlCard() {
   const box = wa$('#pnlcard'); if (!box) return;
   const pts = (S.points || []).map(p => ({t: num(p.timestamp), v: totalOf(p), vol: num(p.volume_usdc)})).filter(p => p.t).sort((a, b) => a.t - b.t);
@@ -2955,8 +2964,25 @@ function drawPnlCard() {
   const lastV = pts[pts.length - 1].vol, vol = R30 ? Math.max(0, lastV - (P[0].vol || 0)) : (S.lbUser.volume != null ? num(S.lbUser.volume) : lastV);
   const L1 = esc(((S.name || '').match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase());
   const pic = S.img ? `<defs><clipPath id="pav"><circle cx="46" cy="52" r="22"/></clipPath></defs><circle cx="46" cy="52" r="23" fill="#444"/><image href="${esc(S.img)}" x="24" y="30" width="44" height="44" preserveAspectRatio="xMidYMid slice" clip-path="url(#pav)"/>` : `<circle cx="46" cy="52" r="22" fill="#2a2a38" stroke="#444"/><text x="46" y="58" text-anchor="middle" font-size="16" fill="#ddd">${L1}</text>`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} 400" role="img" aria-label="${esc(S.name)} Polymarket PnL ${R30 ? 'last 30 days' : 'all time'}: ${sd(total)}"><defs>${defs}</defs>
-  <rect width="${W}" height="400" rx="14" fill="#0d0d12"/>
+  let flow = '', FY = 362; {
+    const F = (S.flows || []).filter(f => f.t >= from && f.t <= now + 86400), b = {};
+    F.forEach(f => { const k = Math.round(x(f.t) / 4); const o = b[k] || (b[k] = {x: x(f.t), t: f.t, i: 0, o: 0}); if (f.v > 0) o.i += f.v; else o.o -= f.v });
+    const B = Object.values(b), mx = Math.max(1, ...B.map(o => Math.max(o.i, o.o))), fd = t => new Date(t * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: '2-digit'});
+    const inT = (S.flows || []).filter(f => f.v > 0).reduce((q, f) => q + f.v, 0), outT = -(S.flows || []).filter(f => f.v < 0).reduce((q, f) => q + f.v, 0);
+    flow += `<line x1="${X0}" y1="${FY}" x2="${X1}" y2="${FY}" stroke="#2a2a36"/><text x="${X0 - 8}" y="${FY - 6}" text-anchor="end" font-size="9" fill="#60a5fa" font-family="monospace">IN</text><text x="${X0 - 8}" y="${FY + 13}" text-anchor="end" font-size="9" fill="#fb923c" font-family="monospace">OUT</text>`;
+    if (!S.flows) flow += `<text x="${(X0 + X1) / 2}" y="${FY + 4}" text-anchor="middle" font-size="10" fill="#6f6f80" font-family="monospace">${S.flowsErr || 'loading deposits & withdrawals…'}</text>`;
+    else {
+      B.forEach(o => { const fx = o.x.toFixed(1);
+        if (o.i) flow += `<rect x="${fx - 1.5}" y="${(FY - 1 - Math.max(2, o.i / mx * 18)).toFixed(1)}" width="3" height="${Math.max(2, o.i / mx * 18).toFixed(1)}" rx="1" fill="#60a5fa"><title>Deposited ${pd(o.i)} · ${fd(o.t)}</title></rect>`;
+        if (o.o) flow += `<rect x="${fx - 1.5}" y="${FY + 1}" width="3" height="${Math.max(2, o.o / mx * 18).toFixed(1)}" rx="1" fill="#fb923c"><title>Withdrew ${pd(o.o)} · ${fd(o.t)}</title></rect>` });
+      const lab = (arr, key, up) => { const got = []; arr.sort((p, q) => q[key] - p[key]).forEach(o => { if (got.length < 3 && o[key] >= mx * .15 && got.every(g => Math.abs(g.x - o.x) > 46)) got.push(o) });
+        got.forEach(o => { flow += `<text x="${Math.min(X1 - 18, Math.max(X0 + 18, o.x)).toFixed(1)}" y="${up ? FY - 22 : FY + 31}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${up ? '#60a5fa' : '#fb923c'}">${up ? '+' : '−'}${pd(o[key])}</text>` }) };
+      lab(B.filter(o => o.i), 'i', 1); lab(B.filter(o => o.o), 'o', 0);
+      flow += `<text x="${X1 + 10}" y="${FY - 6}" font-size="10" fill="#60a5fa" font-family="monospace">in ${pd(inT)}</text><text x="${X1 + 10}" y="${FY + 13}" font-size="10" fill="#fb923c" font-family="monospace">out ${pd(outT)}</text>`;
+      if (!S.flows.length) flow += `<text x="${(X0 + X1) / 2}" y="${FY + 4}" text-anchor="middle" font-size="10" fill="#6f6f80" font-family="monospace">no deposits or withdrawals found</text>`;
+    } }
+  box.innerHTML = `<svg viewBox="0 0 ${W} 440" role="img" aria-label="${esc(S.name)} Polymarket PnL ${R30 ? 'last 30 days' : 'all time'}: ${sd(total)}"><defs>${defs}</defs>
+  <rect width="${W}" height="440" rx="14" fill="#0d0d12"/>
   <text x="${W / 2}" y="22" text-anchor="middle" font-size="11" fill="#6f6f80" font-family="monospace" letter-spacing="3">#SMARTMONEY</text>
   ${pic}<text x="78" y="50" font-size="22" font-weight="600" fill="#fff">${esc(String(S.name || '').toUpperCase().slice(0, 22))}</text>
   <text x="78" y="68" font-size="11" fill="#7d7d8c" font-family="monospace">${S.addr.slice(0, 6)}…${S.addr.slice(-4)} · ${S.open.length} open</text>
@@ -2964,13 +2990,14 @@ function drawPnlCard() {
   <text x="${W - 28}" y="76" text-anchor="end" font-size="36" font-weight="700" fill="${total >= 0 ? '#4ade80' : '#f87171'}">${sd(total)}</text>
   ${axis}${xax}${vmin <= 0 && vmax >= 0 ? `<line x1="40" y1="${y(0).toFixed(1)}" x2="${X1}" y2="${y(0).toFixed(1)}" stroke="#2c2c38" stroke-dasharray="3 4"/>` : ''}
   ${ZR ? `<text x="78" y="88" font-size="11" fill="#9a9ab0" font-family="monospace">ZOOMED ${new Date(from * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: '2-digit'})} – ${new Date(now * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: '2-digit'})} · <tspan fill="${totalV >= 0 ? '#4ade80' : '#f87171'}">${sd(totalV)}</tspan> · double-click to reset</text>` : ''}
-  <path d="${area}" fill="#7f77dd" fill-opacity=".16"/><path d="${d}" fill="none" stroke="#cfcfe0" stroke-width="2"/>${marks}${pins}
-  <line x1="20" y1="346" x2="${W - 20}" y2="346" stroke="#24242e"/>
-  <g font-family="monospace" font-size="10" fill="#7d7d8c" letter-spacing="1"><text x="${40 + 0 * (W - 150) / 5}" y="364">VOLUME</text><text x="${40 + 1 * (W - 150) / 5}" y="364">GREEN DAYS</text><text x="${40 + 2 * (W - 150) / 5}" y="364">BEST WIN</text><text x="${40 + 3 * (W - 150) / 5}" y="364">WORST LOSS</text><text x="${40 + 4 * (W - 150) / 5}" y="364">TOP TOPIC</text><text x="${40 + 5 * (W - 150) / 5}" y="364">PORTFOLIO</text></g>
-  <g font-size="15" font-weight="600" fill="#fff"><text x="${40 + 0 * (W - 150) / 5}" y="384">${pd(vol)}</text><text x="${40 + 1 * (W - 150) / 5}" y="384" fill="${act && upDays / act >= .5 ? '#4ade80' : '#fff'}">${act ? Math.round(upDays / act * 100) + '%' : '—'}</text><text x="${40 + 2 * (W - 150) / 5}" y="384" fill="#4ade80">${best ? sd(best) : '—'}</text><text x="${40 + 3 * (W - 150) / 5}" y="384" fill="#f87171">${worst ? sd(worst) : '—'}</text><text x="${40 + 4 * (W - 150) / 5}" y="384">${top ? esc(top[0]).slice(0, 14) : '—'}</text><text x="${40 + 5 * (W - 150) / 5}" y="384">${pd(S.value || 0)}</text></g>
-  <text x="${W / 2}" y="398" text-anchor="middle" font-size="10" fill="#555566" font-family="monospace" letter-spacing="3">SMARTMONEY · POLYMARKET</text>
+  <path d="${area}" fill="#7f77dd" fill-opacity=".16"/><path d="${d}" fill="none" stroke="#cfcfe0" stroke-width="2"/>${marks}${pins}${flow}
+  <line x1="20" y1="390" x2="${W - 20}" y2="390" stroke="#24242e"/>
+  <g font-family="monospace" font-size="10" fill="#7d7d8c" letter-spacing="1"><text x="${40 + 0 * (W - 150) / 5}" y="406">VOLUME</text><text x="${40 + 1 * (W - 150) / 5}" y="406">GREEN DAYS</text><text x="${40 + 2 * (W - 150) / 5}" y="406">BEST WIN</text><text x="${40 + 3 * (W - 150) / 5}" y="406">WORST LOSS</text><text x="${40 + 4 * (W - 150) / 5}" y="406">TOP TOPIC</text><text x="${40 + 5 * (W - 150) / 5}" y="406">PORTFOLIO</text></g>
+  <g font-size="15" font-weight="600" fill="#fff"><text x="${40 + 0 * (W - 150) / 5}" y="426">${pd(vol)}</text><text x="${40 + 1 * (W - 150) / 5}" y="426" fill="${act && upDays / act >= .5 ? '#4ade80' : '#fff'}">${act ? Math.round(upDays / act * 100) + '%' : '—'}</text><text x="${40 + 2 * (W - 150) / 5}" y="426" fill="#4ade80">${best ? sd(best) : '—'}</text><text x="${40 + 3 * (W - 150) / 5}" y="426" fill="#f87171">${worst ? sd(worst) : '—'}</text><text x="${40 + 4 * (W - 150) / 5}" y="426">${top ? esc(top[0]).slice(0, 14) : '—'}</text><text x="${40 + 5 * (W - 150) / 5}" y="426">${pd(S.value || 0)}</text></g>
+  <text x="${W / 2}" y="439" text-anchor="middle" font-size="10" fill="#555566" font-family="monospace" letter-spacing="3">SMARTMONEY · POLYMARKET</text>
   <g class="phv" style="display:none;pointer-events:none"><line y1="${Yt - 10}" y2="${Yb}" stroke="#8a8aa0" stroke-dasharray="2 3"/><circle r="4" fill="#cfcfe0" stroke="#0d0d12" stroke-width="2"/><rect y="${Yt - 34}" height="20" rx="5" fill="#1e1e28" stroke="#33334a"/><text y="${Yt - 20}" font-size="11.5" fill="#fff" text-anchor="middle"></text></g></svg>`;
   // click a market picture or pin -> popup with that bet's stats + link to the market
+  if (!S.flows && S.flowsFor !== S.addr) { const A = S.addr; S.flowsFor = A; S.flowsErr = ''; walletFlows(A).then(f => { if (S.addr === A) { S.flows = f; drawPnlCard() } }).catch(e => { if (S.addr === A) { S.flowsErr = 'Could not load deposits'; drawPnlCard() } }) }
   const svg = box.querySelector('svg');
   const close = () => { const o = box.querySelector('.pnlpop'); if (o) o.remove() };
   const open = (g) => {
@@ -3002,7 +3029,7 @@ function drawPnlCard() {
   svg.querySelectorAll('.pmk').forEach(g => { g.onclick = e => { e.stopPropagation(); open(g) }; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(g) } } });
   svg.onclick = close;
   // hover readout + scroll to zoom + drag to pan + double-click to reset
-  const hv = svg.querySelector('.phv'), toSvg = ev => { const r = svg.getBoundingClientRect(); return {sx: (ev.clientX - r.left) * W / r.width, sy: (ev.clientY - r.top) * 400 / r.height, k: W / r.width} };
+  const hv = svg.querySelector('.phv'), toSvg = ev => { const r = svg.getBoundingClientRect(); return {sx: (ev.clientX - r.left) * W / r.width, sy: (ev.clientY - r.top) * 440 / r.height, k: W / r.width} };
   const tOf = sx => from + (Math.min(X1, Math.max(X0, sx)) - X0) / (X1 - X0) * (now - from);
   const setZ = (a, b) => { const full = N1 - F0, mn = Math.min(full, 2 * 86400); let sp = Math.max(mn, b - a); if (sp >= full * .999) { S.zr = null } else { a = Math.max(F0, Math.min(N1 - sp, a)); S.zr = {k: ZK, a, b: a + sp} } if (!drawPnlCard.raf) drawPnlCard.raf = requestAnimationFrame(() => { drawPnlCard.raf = 0; drawPnlCard() }) };
   svg.addEventListener('wheel', ev => { const {sx, sy} = toSvg(ev); if (sx < X0 - 20 || sx > X1 + 70 || sy < 90 || sy > 340) return; ev.preventDefault(); const t = tOf(sx), f = ev.deltaY > 0 ? 1.25 : .8; setZ(t - (t - from) * f, t + (now - t) * f) }, {passive: false});
