@@ -340,6 +340,7 @@
   },
   {
     "address": "0x57b00c3ccef1b6bd6962fb9ca463c4e0b38e76f4",
-    "min": 500
+    "min": 500,
+    "name": "ana"
   }
 ]
