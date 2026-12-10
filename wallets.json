@@ -337,5 +337,9 @@
   {
     "address": "0x5188fa0e8a77e87bc6a58e6781fdfc4e165cc804",
     "min": 500
+  },
+  {
+    "address": "0x57b00c3ccef1b6bd6962fb9ca463c4e0b38e76f4",
+    "min": 500
   }
 ]
