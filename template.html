@@ -3179,7 +3179,7 @@ async function msAnalyze(m){
   Object.entries(nb).forEach(([k,v])=>{if(v<MS_NEWMIN)return;const [w,i]=k.split('|');fresh.push({w,name:nm[w],side:+i,value:v,join:cls[w].join,est:true,smart:false,tracked:false})})}
  fresh.sort((a,b)=>b.value-a.value);
  let price=[];const tid=null;   // price history no longer shown (replaced by 'Where smart money got in')
- if(tid){const ph=await fetch('https://clob.polymarket.com/prices-history?market='+encodeURIComponent(tid)+'&interval=max&fidelity=720').then(r=>r.ok?r.json():null).catch(()=>null);price=((ph&&ph.history)||[]).map(x=>[msNum(x.t),msNum(x.p)]).filter(x=>x[0])}
+ if(tid){const ph=await fetch('https://data-api.polymarket.com/v2/prices-history?tokenId='+encodeURIComponent(tid)+'&interval=max&bucketSeconds=43200').then(r=>r.ok?r.json():null).catch(()=>null);price=((ph&&ph.data)||[]).map(x=>[msNum(x.timestamp),msNum(x.price)]).filter(x=>x[0])}
  return{outs,holders,series:Object.entries(ser).slice(-30),price,fresh}}
 function msSvg(series,outs){
  // Smart money dollars on each side over time (net bought, running total from the trades we can see)

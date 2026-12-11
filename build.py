@@ -236,12 +236,13 @@ def load_wallets(fname):
 import concurrent.futures as cf
 def _price_history(tok, side):
     if not tok: return []
-    for fid in (60, 240, 1440):
-        d = get(f'https://clob.polymarket.com/prices-history?market={tok}&interval=max&fidelity={fid}', quiet=True)
-        h = (d or {}).get('history') if isinstance(d, dict) else None
+    # CLOB /prices-history was retired (410) on 2026-12-10; the data API v2 replaces it
+    for bs in (3600, 14400, 86400):
+        d = get(f'https://data-api.polymarket.com/v2/prices-history?tokenId={tok}&interval=max&bucketSeconds={bs}', quiet=True)
+        h = (d or {}).get('data') if isinstance(d, dict) else None
         if h:
             dbg('prices sample', {'history': h[:3]})
-            pts = [(int(x['t']), float(x['p'])) for x in h if 't' in x and 'p' in x]
+            pts = [(int(x['timestamp']), float(x['price'])) for x in h if x.get('timestamp') is not None and x.get('price') is not None]
             if side == 'No': pts = [(t, 1 - p) for t, p in pts]
             step = max(1, len(pts) // 300); out = pts[::step]
             if out and out[-1] != pts[-1]: out.append(pts[-1])
