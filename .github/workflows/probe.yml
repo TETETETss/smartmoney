@@ -9,7 +9,5 @@ jobs:
       - run: |
           set +e
           T=$(curl -s "https://gamma-api.polymarket.com/markets?limit=1&active=true&closed=false&order=volume24hr&ascending=false" | jq -r '.[0].clobTokenIds|fromjson|.[0]')
-          echo "tok $T"
-          for q in "interval=max&fidelity=60" "interval=max&fidelity=720" "interval=1w&fidelity=60" "interval=1d" "startTs=$(( $(date +%s)-86400*30 ))&fidelity=60"; do echo "-- $q"; curl -s -o /tmp/o -w "%{http_code} " "https://clob.polymarket.com/prices-history?market=$T&$q"; head -c 300 /tmp/o; echo; done
-          echo "-- v2?"; curl -s -o /tmp/o -w "%{http_code} " "https://clob.polymarket.com/v2/prices-history?market=$T&interval=max&fidelity=60"; head -c 300 /tmp/o; echo
-          curl -s -o /tmp/o -w "%{http_code} " "https://data-api.polymarket.com/v2/prices-history?market=$T&interval=max&fidelity=60"; head -c 300 /tmp/o; echo
+          D=https://data-api.polymarket.com/v2/prices-history
+          for q in "tokenId=$T" "tokenId=$T&interval=max" "tokenId=$T&interval=max&bucketSeconds=3600" "tokenId=$T&start=0&bucketSeconds=86400" "tokenId=$T&interval=1m&bucketSeconds=3600&limit=1000"; do echo "-- $q"; curl -s -o /tmp/o -w "%{http_code} " "$D?$q"; jq -c 'if type=="object" then {keys:keys, n:((.data//.history//.points//[])|length), first:((.data//.history//.points//[])[0]), last:((.data//.history//.points//[])[-1]), pag:.pagination, err:.error} else {t:type,n:length,first:.[0]} end' /tmp/o 2>/dev/null || head -c 300 /tmp/o; echo; done
