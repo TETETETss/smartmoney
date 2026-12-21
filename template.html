@@ -1670,7 +1670,7 @@ let SCCAT=LS.get('sm_scout_cat',{});if(typeof SCCAT!='object'||Array.isArray(SCC
 const SCATS=['Sports','Crypto','Potential'];let SCV=null;
 function scCat(a,c){if(SCCAT[a]===c)delete SCCAT[a];else SCCAT[a]=c;LS.set('sm_scout_cat',SCCAT);scR()}
 function scCatView(c){SCV=SCV===c?null:c;SCN=30;scR()}
-const SCG=[['Under $100K',w=>w.pnl>=SCMIN&&w.pnl<1e5],['Over $100K',w=>w.pnl>=1e5],['Over $500K',w=>w.pnl>=5e5],['Over $1M',w=>w.pnl>=1e6]];
+const SCG=[['Under $100K',w=>w.pnl>=SCMIN&&w.pnl<1e5],['$100K–500K',w=>w.pnl>=1e5&&w.pnl<5e5],['$500K–1M',w=>w.pnl>=5e5&&w.pnl<1e6],['$1M+',w=>w.pnl>=1e6]];
 function scGrp(i){PGRP=PGRP===i?null:i;SCN=30;scR()}
 function scR(){const out=document.getElementById('scout');if(!out)return;
  const chip=(id,k,opts,cur)=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" onclick="scSet('${k}',${typeof v=='string'?"'"+v+"'":v})">${l}</button>`).join('')};
