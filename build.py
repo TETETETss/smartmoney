@@ -5,6 +5,9 @@ import json, time, urllib.request, urllib.parse, re, os, sys, threading
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIN_VALUE = float(os.environ.get('MIN_VALUE', 10))      # ignore positions worth less than this ($)
 MIN_TRADERS = int(os.environ.get('MIN_TRADERS', 2))
+# Squad view: cards built from only these wallets (SloppyDonny, jesuslovesy0u, Faston, Jamieeee, -Dominus-)
+SQUAD = {'0x9b2fcb79bdb8a6a6174da327e9335f7889c6d8f8', '0x1e934f01216bf34b277eaeebe2c81183bed278bc', '0xa7fea388f955a9517067111030eb771c6d911f3e',
+         '0x8a4ec9c5684b23599bb1dd827b8a5673c2fab38c', '0x5415c298dde8c84f4ba726d36b411df6e9a72a6e'}
 SOLO_MIN = float(os.environ.get('SOLO_MIN', 0))   # 0 = only markets held by MIN_TRADERS+ traders; set e.g. 250 to also show big single-trader bets
 
 import urllib.error
@@ -326,7 +329,8 @@ def prefetch_positions(addrs):
     for a, P in zip(need, got):
         RAW[a] = P or []
 
-def build_group(W, min_value, label):
+def build_group(W, min_value, label, min_traders=None):
+    MT = MIN_TRADERS if min_traders is None else min_traders
     print(f'\n== {label}: {len(W)} traders ==')
     prefetch_positions([w['address'] for w in W])
     ensure_profiles([w['address'] for w in W])
@@ -382,11 +386,11 @@ def build_group(W, min_value, label):
         else:
             traders.append({'n': n, 'a': a, 'pv': pv, 'pos': pos_v, 'cash': cash, 'pnl': None, 'mpnl': None, 'days': 0, 's': []})
     D = []
-    multi = sum(len(m['tr']) >= MIN_TRADERS for m in markets.values())
+    multi = sum(len(m['tr']) >= MT for m in markets.values())
     solo_ok = SOLO_MIN > 0
     for cid, m in markets.items():
         tr = list(m['tr'].values())
-        if len(tr) < MIN_TRADERS and not (solo_ok and sum(t['val'] for t in tr) >= SOLO_MIN): continue   # every market needs 2+ traders (mention markets: no $ minimum)
+        if len(tr) < MT and not (solo_ok and sum(t['val'] for t in tr) >= SOLO_MIN): continue   # every market needs 2+ traders (mention markets: no $ minimum)
         cy = sum(t['side'] == 'Yes' for t in tr); top = 'Yes' if cy >= len(tr) - cy else 'No'
         url = 'https://polymarket.com/event/' + (f"{m['ev']}/{m['slug']}" if m['ev'] and m['ev'] != m['slug'] else (m['slug'] or ''))
         title = m['t']
@@ -396,7 +400,7 @@ def build_group(W, min_value, label):
                   'cnt': max(cy, len(tr) - cy), 'n': len(tr), 'tot': round(sum(t['val'] for t in tr), 2), 'tr': tr,
                   'q': urllib.parse.quote_plus(re.sub(r'^Will ', '', m['t']).rstrip('?')), 'end': m['end'], 'img': m['img']})
     traders.sort(key=lambda t: -(t['pnl'] or -1e18))
-    print(f'{label}: {len(markets)} markets held, {multi} by {MIN_TRADERS}+ traders, {len(D)} shown')
+    print(f'{label}: {len(markets)} markets held, {multi} by {MT}+ traders, {len(D)} shown')
     return D, traders, bool(markets) or any(t['pnl'] is not None for t in traders)
 
 # ---------- live trades: recent v2 activity for every tracked wallet ----------
@@ -987,7 +991,14 @@ def main():
         sys.exit('No recent trades came back from the Polymarket data API. index.html was NOT changed.')
     json.dump({'D': D, 'TR': T, 'CH': CH, 'LIVE': LIVE, 'INFLOW': INFLOW, 'OUTFLOW': OUTFLOW, 'WEEKLY': WEEKLY}, open(os.path.join(HERE, 'data.json'), 'w', encoding='utf-8'))
     html = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
-    json.dump(CH, open(os.path.join(HERE, 'charts.json'), 'w', encoding='utf-8'), separators=(',', ':'))   # price charts load on demand from charts.json
+    json.dump(CH, open(os.path.join(HERE, 'charts.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+    # Squad: market cards from only these wallets (one holder is enough)
+    try:
+        SQ = [w for w in W if w['address'].lower() in SQUAD]
+        DQ, _, okq = build_group(SQ, MIN_VALUE, 'Squad', min_traders=1)
+        if okq: json.dump({'built': int(time.time()), 'n': len(SQ), 'm': DQ}, open(os.path.join(HERE, 'squad.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+    except Exception as e:
+        print('  squad failed', e)   # price charts load on demand from charts.json
     html = html.replace('__CHARTS__', js_json({u: 1 for u in CH})).replace('__DATA__', js_json(D)).replace('__TRADERS__', js_json(T)).replace('__NTRADERS__', str(len(W)))
     html = html.replace('__LIVE__', js_json(LIVE)).replace('__NLIVE__', str(len(LIVE))).replace('__BUILT__', str(int(time.time())))
     html = html.replace('__INFLOW__', js_json(INFLOW)).replace('__OUTFLOW__', js_json(OUTFLOW)).replace('__WEEKLY__', js_json(WEEKLY)).replace('__AVATARS__', js_json(wallet_avatars(W))).replace('__KPOSTS__', js_json(KPOSTS))

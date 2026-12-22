@@ -116,6 +116,51 @@ def _by_search():
     return out
 
 
+KALSHI = 'https://api.elections.kalshi.com/trade-api/v2/'
+
+
+def _kget(url, tries=6):
+    for t in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'}), timeout=60) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500: return None
+        except Exception:
+            pass
+        time.sleep(1.5 + t * 2)
+    return None
+
+
+def _kalshi():
+    """Open Kalshi mention markets (Kalshi's Mentions category), leaving out earnings-call mentions."""
+    out, cur = [], ''
+    for _ in range(10):
+        q = {'order_by': 'trending', 'category': 'Mentions', 'status': 'open', 'page_size': 100}
+        if cur: q['cursor'] = cur
+        d = _kget('https://api.elections.kalshi.com/v1/search/series?' + urllib.parse.urlencode(q)) or {}
+        for e in d.get('current_page') or []:
+            pm = e.get('product_metadata') or {}
+            tags = [str(t).lower() for t in (pm.get('series_tags') or []) + (e.get('tags') or [])]
+            title = e.get('event_title') or ''
+            if 'EARNINGS' in str(e.get('series_ticker', '')).upper() or any('earning' in t for t in tags) or 'earnings' in title.lower(): continue
+            url = 'https://kalshi.com/markets/' + str(e.get('series_ticker', '')).lower()
+            for m in e.get('markets') or []:
+                if m.get('result'): continue
+                ask, bid, last = _num(m.get('yes_ask_dollars')), _num(m.get('yes_bid_dollars')), _num(m.get('last_price_dollars'))
+                yes = ask if 0 < ask < 1 else (last or None)
+                w = m.get('yes_subtitle') or ''
+                out.append({'id': 'k:' + m['ticker'], 'q': title + ' · ' + w, 'w': w, 'ev': title, 'es': '', 'eid': 'k:' + str(e.get('event_ticker', '')),
+                            'url': url, 'img': pm.get('image_url') or '', 'src': 'kalshi',
+                            'yes': round(yes, 3) if yes else None, 'no': round(1 - bid, 3) if 0 < bid < 1 else None,
+                            'vol': round(_num(m.get('volume'))), 'v24': 0, 'liq': 0,
+                            'end': _ts(m.get('close_ts')), 'new': _ts(m.get('open_ts')), 'open': True})
+        cur = d.get('next_cursor')
+        if not cur or not d.get('current_page'): break
+        time.sleep(0.5)
+    print(f'  mentions: kalshi {len(out)} open mention markets (no earnings calls)')
+    return out
+
 def scan():
     t0, found = time.time(), {}
     def add(m, ev=None, src=''):
@@ -128,6 +173,9 @@ def scan():
     try:
         for m, e in _by_search(): add(m, e)
     except Exception as e: print('  mentions: search failed', e)
+    try:
+        for r in _kalshi(): found[r['id']] = r
+    except Exception as e: print('  mentions: kalshi failed', e)
     # keep markets found on earlier builds (the newest-500 window moves on), drop ones that ended
     prev = _get(os.environ.get('SITE_URL', 'https://smartmoney-2ym.pages.dev') + '/mentions.json?t=' + str(int(time.time()))) or {}
     now = time.time(); kept = 0

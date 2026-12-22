@@ -1015,6 +1015,7 @@ summary{gap:8px;align-items:center}summary>span:first-child{flex:none}.stags{mar
 .mn-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .mn-r{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#121212;border:1px solid #1d1d1d;border-radius:10px;padding:9px 12px;text-decoration:none;color:#ddd;font-size:13px}
 .mn-r:hover{border-color:#3a3a3a}.mn-r .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn-r .p{font:600 13px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#4ade80;flex:none}.mn-r .p.lo{color:#f87171}
+.mn-src{display:inline-block;font:700 10px ui-monospace,monospace;border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}.mn-src.k{background:#0b3d2e;color:#34d399}.mn-src.p{background:#1e2a4a;color:#7aa2ff}
 .mn-new{display:inline-block;background:#facc15;color:#000;font:700 10px ui-monospace,monospace;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
 .mn-r.isnew{border-color:rgba(250,204,21,.45)}
 .mn-empty{color:#777;padding:30px 0}
@@ -1177,6 +1178,7 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
    <a class="nv on" data-v="markets" onclick="view('markets')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg></em>Markets</a>
    <a class="nv" data-v="saved" onclick="view('saved')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></em>Bookmarked<span class="savn" id="savn"></span></a>
    <a class="nv" data-v="starred" onclick="view('starred')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></em>Starred<span class="savn" id="starn"></span></a>
+   <a class="nv" data-v="squad" onclick="view('squad')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg></em>Squad</a>
    <a class="nv" data-v="portfolio" onclick="view('portfolio')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></em>Wallet Analysis</a>
    <a class="nv" data-v="wallet" onclick="view('wallet')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg></em>Wallet Lookup</a>
    <a class="nv" data-v="scout" onclick="view('scout')"><em><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 13l2-2 2 1.5 3-3.5"/></svg></em>Wallet Scout</a>
@@ -1245,7 +1247,7 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
   </div>
   <div class="v" id="v-mentions" style="display:none">
    <div class="hero"><div>
-    <div class="muted" style="font-size:12px;margin-bottom:12px">POLYMARKET · EVERY OPEN MARKET WITH "SAY" IN IT</div>
+    <div class="muted" style="font-size:12px;margin-bottom:12px">POLYMARKET + KALSHI · EVERY OPEN MENTION MARKET (NO EARNINGS CALLS ON KALSHI)</div>
     <h2>Mentions</h2>
     <div class="sortnote" id="mnnote">Will they say the word? New markets are marked NEW</div>
    </div></div>
@@ -1492,8 +1494,8 @@ function unsaveU(u){delete SAV[u];LS.set('sm_saved',SAV);render()}
 function savedN(){[['savn',SAV],['starn',STAR]].forEach(([id,o])=>{const el=document.getElementById(id);if(el){const n=Object.keys(o).length;el.textContent=n||'';el.style.display=n?'':'none'}})}
 function headR(){
  const [lab,note]=SORTS[SORT];
- document.querySelector('#v-markets h2').textContent=ST?'Starred':SV?'Bookmarked':'Markets';document.getElementById('mkline').textContent=ST?'YOUR STARRED MARKETS':SV?'YOUR BOOKMARKED MARKETS':NT+' TRACKED TRADERS';
- document.getElementById('sortnote').textContent=ST?'Your starred markets · only visible in this browser':SV?'Your bookmarked markets · only visible in this browser':note;
+ document.querySelector('#v-markets h2').textContent=SQ?'Squad':ST?'Starred':SV?'Bookmarked':'Markets';document.getElementById('mkline').textContent=SQ?'SLOPPYDONNY · JESUSLOVESY0U · FASTON · JAMIEEEE · -DOMINUS-':ST?'YOUR STARRED MARKETS':SV?'YOUR BOOKMARKED MARKETS':NT+' TRACKED TRADERS';
+ document.getElementById('sortnote').textContent=SQ?(SQD?'Only these 5 wallets · one holder is enough for a card':'Loading…'):ST?'Your starred markets · only visible in this browser':SV?'Your bookmarked markets · only visible in this browser':note;
  seg.innerHTML=Object.entries(SORTS).map(([k,v])=>`<button class="${k==SORT?'on':''}" onclick="setSort('${k}')">${v[0]}</button>`).join('')+(SORT=='range'?'<span class="prsep"></span>'+PRANGES.map(([k,l])=>`<button class="pr ${k==PRR?'on':''}" onclick="setPrr('${k}')">${l}<small>${D.filter(m=>{const c=pxNowC(m),r=PRANGES.find(x=>x[0]==k);return c!=null&&c>=r[2]&&c<=r[3]&&(ST?!!STAR[m.url]:SV?!!SAV[m.url]:!SAV[m.url]&&!STAR[m.url])}).length}</small></button>`).join(''):'');
  const live=new Set(D.map(m=>m.url)),gone=Object.entries(SAV).filter(([u])=>!live.has(u)),sgone=Object.entries(STAR).filter(([u])=>!live.has(u));
  const nq=Q.trim()&&!D.some(m=>(F=='All'||m.cat==F)&&qm(m)&&(ST?!!STAR[m.url]:SV?!!SAV[m.url]:!SAV[m.url]&&!STAR[m.url]));savedx.innerHTML=ST&&!nq?(!Object.keys(STAR).length?`<div class="sempty"><b>No starred markets yet</b>Tap the star on any market card. It moves here and leaves the main dashboard.</div>`:sgone.length?`<div class="sgone"><label>No longer in the tracker</label>${sgone.map(([u,v])=>`<div><a href="${u}" target="_blank" rel="noopener">${v.t||u}</a><button onclick="unstarU('${u.replace(/'/g,"\\'")}')">Remove</button></div>`).join('')}</div>`:''):nq?`<div class="sempty"><b>No markets match “${Q.replace(/[<>&"]/g,'')}”</b>Try another word, or clear the search.</div>`:!SV?(D.length?'':`<div class="sempty"><b>No data yet</b>Run <code>python build.py</code> to load these traders' markets.</div>`):(!Object.keys(SAV).length?`<div class="sempty"><b>No bookmarked markets yet</b>Tap the bookmark on any market card. It moves here and leaves the main dashboard.</div>`:
@@ -1501,7 +1503,9 @@ function headR(){
  savedN();
 }
 function qm(m){const w=Q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;const h=(m.t+' '+m.cat+' '+m.tr.map(t=>t.n).join(' ')).toLowerCase();return w.every(x=>h.includes(x))}
-function pickD(){D=DS;cats=['All',...CATL.filter(c=>D.some(m=>m.cat==c))];if(!cats.includes(F))F='All'}
+let SQ=false,SQD=null;
+async function sqLoad(){try{const d=await fetch('squad.json?t='+Date.now()).then(r=>r.ok?r.json():null);SQD=d&&Array.isArray(d.m)?d.m:[]}catch(e){SQD=[]}if(SQ)render()}
+function pickD(){D=SQ?(SQD||[]):DS;cats=['All',...CATL.filter(c=>D.some(m=>m.cat==c))];if(!cats.includes(F))F='All'}
 
 /* focus: clicking a card dims and blurs the others; click it again, click outside or press Esc to clear */
 let FOC=null;
@@ -1519,7 +1523,7 @@ let REVEAL='';
 /* put the column header row right under each YES / NO band instead of once at the top of the table */
 function thMoveEl(card){card.querySelectorAll('table').forEach(t=>{if(t.dataset.thm)return;const g=t.querySelectorAll('tr.grp');if(!g.length)return;const h=[...t.querySelectorAll('tr')].find(r=>r.querySelector('th'));if(!h)return;
  g.forEach(r=>{const c=h.cloneNode(true);c.classList.add('th2');r.after(c)});h.remove();t.dataset.thm=1})}
-function render(){const vm=document.getElementById('v-markets');if(vm)vm.classList.toggle('booked',!!SV||!!ST);setTimeout(focR);pickD();D.sort(SORTS[SORT][2]);chipsR();headR();const CARDS=D.map((m,i)=>[m,i]).filter(([m])=>{const reveal=!SV&&!ST&&REVEAL&&m.url===REVEAL;return (SORT!='range'||inPrr(m)||reveal)&&(F=='All'||m.cat==F||reveal)&&(qm(m)||reveal)&&(ST?!!STAR[m.url]:SV?!!SAV[m.url]:((!SAV[m.url]&&!STAR[m.url]||reveal)&&(SHOWH||reveal||!HID.has(m.url))))}).map(([m,mi])=>{const hid=HID.has(m.url),sav=!!SAV[m.url],star=!!STAR[m.url];
+function render(){const vm=document.getElementById('v-markets');if(vm)vm.classList.toggle('booked',!!SV||!!ST);setTimeout(focR);pickD();D.sort(SORTS[SORT][2]);chipsR();headR();const CARDS=D.map((m,i)=>[m,i]).filter(([m])=>{const reveal=!SV&&!ST&&REVEAL&&m.url===REVEAL;return (SORT!='range'||inPrr(m)||reveal)&&(F=='All'||m.cat==F||reveal)&&(qm(m)||reveal)&&(SQ?(SHOWH||!HID.has(m.url)):ST?!!STAR[m.url]:SV?!!SAV[m.url]:((!SAV[m.url]&&!STAR[m.url]||reveal)&&(SHOWH||reveal||!HID.has(m.url))))}).map(([m,mi])=>{const hid=HID.has(m.url),sav=!!SAV[m.url],star=!!STAR[m.url];
  const sides={};m.tr.filter(t=>!t.ex).forEach(t=>{const s=sides[t.side]||(sides[t.side]={sh:0,ap:0,k:0});s.sh+=t.sh;s.ap+=t.avg;s.k++});
  const valOf=t=>t.val||t.sh*(t.avg||0),maxV=Math.max(1,...m.tr.filter(t=>!t.ex).map(valOf));
  const row=t=>{const cls=t.side=='Yes'?'sy':t.side=='No'?'sn':'sx',S=t.side?String(t.side).toUpperCase():'—';return `<tr class="${t.ex?'ex':''}"><td class="tn"><div class="tw">${avImg(t.n)}<div><a class="tlk" title="${esc(t.n)}" href="https://polymarket.com/@${encodeURIComponent(t.n)}" target="_blank">${esc(dn(t.n))}</a>${waBtn(t.n)}${t.ex?'':holdBar(t.sh,t.bt,cls)}</div></div></td><td class="r">${t.ex?'Exited @'+c(t.ex):usdK(valOf(t))}</td><td class="r">${K(t.sh)}</td><td class="r">@${c(t.avg)}</td><td class="r">${t.ex?'<span class="szp szsx">—</span>':sizeCell(t.n,valOf(t),cls)}</td><td class="r">${t.ex?'—':pnlPct(t.val!=null?+t.val:null,t.sh*(+t.avg||0))}</td></tr>`};
@@ -1610,7 +1614,7 @@ function mnRender(){const box=document.getElementById('mnlist');if(!box)return;
  let rows=MN.m.filter(m=>m.open!==false&&(!m.end||m.end>now-3600));
  if(q)rows=rows.filter(m=>(m.q+' '+m.ev+' '+m.w).toLowerCase().includes(q));
  if(MNF=='new')rows=rows.filter(m=>!seen[m.id]);
- const G={};rows.forEach(m=>{const k=m.eid||m.es||m.id,g=G[k]||(G[k]={ev:m.ev||m.q,url:m.url,img:m.img,end:m.end,new:0,vol:0,n:0,fresh:0,m:[]});g.m.push(m);g.vol+=m.vol||0;g.new=Math.max(g.new,m.new||0);g.end=g.end&&m.end?Math.min(g.end,m.end):(g.end||m.end);if(!seen[m.id])g.fresh++});
+ const G={};rows.forEach(m=>{const k=m.eid||m.es||m.id,g=G[k]||(G[k]={src:m.src||'pm',ev:m.ev||m.q,url:m.url,img:m.img,end:m.end,new:0,vol:0,n:0,fresh:0,m:[]});g.m.push(m);g.vol+=m.vol||0;g.new=Math.max(g.new,m.new||0);g.end=g.end&&m.end?Math.min(g.end,m.end):(g.end||m.end);if(!seen[m.id])g.fresh++});
  let gs=Object.values(G);gs.sort(MNF=='soon'?(a,b)=>(a.end||9e12)-(b.end||9e12):(a,b)=>(b.fresh>0)-(a.fresh>0)||b.new-a.new);
  const ago=t=>{const d=now-t;return d<3600?Math.max(1,Math.round(d/60))+'m ago':d<86400?Math.round(d/3600)+'h ago':Math.round(d/86400)+'d ago'};
  const left=t=>{if(!t)return '';const d=t-now;return d<=0?'ending now':d<3600?'ends in '+Math.round(d/60)+'m':d<86400*2?'ends in '+Math.round(d/3600)+'h':'ends '+new Date(t*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
@@ -1618,7 +1622,7 @@ function mnRender(){const box=document.getElementById('mnlist');if(!box)return;
  document.getElementById('mnnote').textContent=`${rows.length} open markets in ${gs.length} events · updated ${ago(MN.built)}`;
  box.innerHTML=gs.length?gs.map(g=>{g.m.sort((a,b)=>(b.yes||0)-(a.yes||0));const L=(g.ev.match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase();
   return `<div class="mn-ev"><div class="mn-eh">${g.img?`<img src="${esc(g.img)}" loading="lazy" alt="" referrerpolicy="no-referrer">`:`<span class="ph">${L}</span>`}<div><a href="${esc(g.url)}" target="_blank" rel="noopener">${g.fresh?'<span class="mn-new">'+(g.fresh>1?g.fresh+' NEW':'NEW')+'</span>':''}${esc(g.ev)}</a>
-   <div class="mn-meta">${g.m.length} market${g.m.length>1?'s':''} · $${K(g.vol)} vol · ${left(g.end)} · listed ${ago(g.new)}</div></div></div>
+   <div class="mn-meta"><span class="mn-src ${g.src=='kalshi'?'k':'p'}">${g.src=='kalshi'?'Kalshi':'Polymarket'}</span> ${g.m.length} market${g.m.length>1?'s':''} · $${K(g.vol)} vol · ${left(g.end)} · listed ${ago(g.new)}</div></div></div>
    <div class="mn-rows">${g.m.map(m=>{const p=m.yes==null?'–':Math.round(m.yes*100)+'¢',nw=!seen[m.id];return `<a class="mn-r${nw?' isnew':''}" href="${esc(m.url)}" target="_blank" rel="noopener" title="${esc(m.q)}"><span class="w">${nw?'<span class="mn-new">NEW</span>':''}${esc(m.w||m.q)}</span><span class="p${m.yes!=null&&m.yes<.5?' lo':''}">Yes ${p}</span></a>`}).join('')}</div></div>`}).join(''):`<div class="mn-empty">${MNF=='new'?'No new mention markets since your last visit.':'No mention markets match.'}</div>`;
 }
 function mnInit(){mnRender();clearTimeout(mnInit.t);mnInit.t=setTimeout(()=>{if(document.getElementById('v-mentions').style.display!='none'){mnMarkSeen();mnBadge(false,true)}},6000)}
@@ -1700,7 +1704,7 @@ function scR(){const out=document.getElementById('scout');if(!out)return;
 
 function ngToggle(b){const g=b.parentElement;g.classList.toggle('closed');LS.set('sm_ng_'+g.id,g.classList.contains('closed')?1:0)}
 (function(){const g=document.getElementById('ngOthers');if(g&&LS.get('sm_ng_ngOthers',0))g.classList.add('closed')})();
-function view(v){{const g=document.getElementById('ngOthers');if(g&&['hltop','posts','traders'].includes(v))g.classList.remove('closed')}if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';F='All';FOC=null}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='hltop')hlInit();if(r=='trending')tdInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();if(r=='scout')scInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
+function view(v){{const g=document.getElementById('ngOthers');if(g&&['hltop','posts','traders'].includes(v))g.classList.remove('closed')}if(!view.hold)REVEAL='';const r=(v=='saved'||v=='starred'||v=='markets'||v=='squad')?'markets':v;if(r=='markets'){SV=v=='saved';ST=v=='starred';SQ=v=='squad';if(SQ&&!SQD)sqLoad();F='All';FOC=null}else{SQ=false;D=DS}if(v=='traders')trR();document.querySelectorAll('main>.v').forEach(x=>x.style.display=x.id=='v-'+r?'block':'none');if(r=='markets')render();if(r=='live')liveRender();if(r=='inflows')(IFM=='week'?wkRender:ifRender)();if(r=='signals')sgRender();if(r=='portfolio')pfRender();if(r=='strength')msInit();if(r=='hltop')hlInit();if(r=='trending')tdInit();if(r=='posts')pcInit();if(r=='mentions')mnInit();if(r=='scout')scInit();document.querySelectorAll('.nv').forEach(x=>x.classList.toggle('on',x.dataset.v==v));document.body.classList.remove('navopen');scrollTo(0,0)}
 
 /* Signals + Wallet Analysis. Built from the same open positions as Markets (DS) and traders (TRS).
    A picked wallet is then loaded live from the data API, same as the prototype. */
