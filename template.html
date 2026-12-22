@@ -241,6 +241,22 @@ tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
 .pfhb{background:none;border:0;padding:0 2px;color:#666;font:inherit;cursor:pointer;opacity:0;transition:opacity .15s,color .15s}.prow:hover .pfhb,.pfhb:focus{opacity:1}.pfhb:hover{color:#f87171;text-decoration:underline}
 @media(hover:none){.pfhb{opacity:.8}}
 .pfhid .pfhr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #1c1c1c}.pfhid .pfhr .pmk{min-width:0}.pfhid .pfhr .tlk{font-size:14px}
+/* Post Counts: watched chips + their markets */
+.pcw-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.pcw-chip{display:flex;align-items:center;gap:10px;background:#141414;border:1px solid #262626;border-radius:999px;padding:8px 14px;color:#ddd;font:13px inherit;cursor:pointer}
+.pcw-chip b{color:#fff;font-weight:600}.pcw-chip span{font-variant-numeric:tabular-nums}.pcw-chip .g{color:#4ade80}.pcw-chip .r{color:#f87171}
+.pcw-chip:hover{border-color:#444}.pcw-chip.on{border-color:#fff;background:#1d1d1d}.pcw-chip.off{opacity:.55}
+.pcw-one{margin-top:8px}.pcw-one .pw-ar{display:none}
+.pcw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.pcw-card{padding:18px 20px}.pcw-h{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:10px}
+.pcw-h .g,.pcw-r .g{color:#4ade80}.pcw-h .r,.pcw-r .r{color:#f87171}
+.pcw-st{display:flex;gap:18px;text-align:right}.pcw-st label{display:block;font:10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#888;letter-spacing:.5px;text-transform:uppercase}.pcw-st b{font-size:18px;font-weight:500}
+.pcw-br{border-top:1px solid #222;padding:10px 0}.pcw-br.med{background:linear-gradient(90deg,rgba(74,222,128,.07),transparent 60%);margin:0 -20px;padding:10px 20px}
+.pcw-bh{display:flex;align-items:center;gap:10px;margin-bottom:4px}.pcw-bh a{color:#fff;text-decoration:none;font-size:15px}.pcw-bh a:hover{text-decoration:underline}.pcw-bh .pc-mut{font-size:12px}
+.pcw-sp{margin-left:auto;display:flex;gap:6px}
+.pcw-r{display:grid;grid-template-columns:minmax(0,1.4fr) 44px 70px 90px 70px;gap:8px;align-items:center;padding:4px 0 4px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.pcw-r a{color:#ddd;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcw-r a:hover{text-decoration:underline}.pcw-r>span{text-align:right}.pcw-r .pw-s{justify-self:start;text-align:center}
+.pc-moreall{display:block;width:100%;margin:26px 0 6px;background:#121212;border:1px solid #262626;border-radius:14px;color:#ddd;padding:14px 18px;font:14px inherit;text-align:left;cursor:pointer}.pc-moreall span{color:#777;margin-left:6px}.pc-moreall:hover{border-color:#444}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
 th.szh{padding-left:6px!important}td.r:has(.szp){padding-left:4px}.szp.szsy{color:#86c99c}.szp.szsn{color:#d79a9a}.szp.szsx{color:#777}
@@ -3494,12 +3510,13 @@ function pcSpikes(){const D=pcDashData(PC.f);if(!D)return'';if(!D.sp.length)retu
    ${s.kw.length?`<div>${s.kw.map(w=>`<span class="pc-kw">${pcEsc(w)}</span>`).join('')}</div>`:''}${s.ex.map(x=>`<div class="pc-ex">“${pcEsc(x)}${x.length>=150?'…':''}”</div>`).join('')}
    <a class="pc-nl" href="https://news.google.com/search?q=${q}%20after%3A${new Date(s.a-864e5).toISOString().slice(0,10)}%20before%3A${new Date(s.a+2*864e5).toISOString().slice(0,10)}" target="_blank" rel="noopener">News around ${new Date(s.a).toLocaleDateString('en-US',{month:'short',day:'numeric'})} ↗</a></div>`}).join('')+(L.length>5?`<button class="pc-more" id="pcspm">${PC.spAll?'Show fewer':'Show '+(L.length-5)+' more spikes'}</button>`:'')}
 
-function pcDash(){const k=PC.f,H=PC.hist[k],a=PC_ACC[k],now=Date.now();
+function pcDash(part){const k=PC.f,H=PC.hist[k],a=PC_ACC[k],now=Date.now();
  const head=`<div class="pc-ac"><div class="pc-ah">${PC.av&&PC.av[k]?`<img src="${pcEsc(PC.av[k])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${a.name}</b><span>${a.where}${H&&H.last?` · last post ${pcDur(now-H.last)} ago`:''}</span></div></div>
    <div class="pc-as"><div><label>Today (ET)</label><b>${H?H.today:'—'}</b></div><div><label>Last 24h</label><b>${H?H.d1:'—'}</b></div><div><label>7-day avg</label><b>${H?Math.round(H.d7):'—'}<small>/day</small></b></div><div><label>30-day avg</label><b>${H?Math.round(H.d30):'—'}<small>/day</small></b></div></div>
    ${pcSpark(H)}<div class="pc-spl"><span>7 days ago</span><span>posts per hour</span><span>now</span></div></div>`;
- if(!H)return head;
- return head+`<div class="pc-box"><div class="pc-bh"><b>Pace vs past weeks</b><span>Blue = this week, gray = past weeks. Hover or tap a line to see how that week ended</span></div><div id="pcpace"></div></div>
+ if(part=='head')return head;
+ if(!H)return part=='more'?'<div class="pc-mut" style="padding:10px 4px">No posting history loaded yet.</div>':head;
+ return (part=='more'?'':head)+`<div class="pc-box"><div class="pc-bh"><b>Pace vs past weeks</b><span>Blue = this week, gray = past weeks. Hover or tap a line to see how that week ended</span></div><div id="pcpace"></div></div>
   <div class="pc-g2"><div class="pc-box"><div class="pc-bh"><b>Silence tracker</b><span>Time since last post vs their usual gaps</span></div>${pcSilence()}</div>
   <div class="pc-box"><div class="pc-bh"><b>Upcoming events</b><span>Things that often cause spikes</span></div><div id="pcev">${pcEvents()}</div></div></div>
   <div class="pc-box"><div class="pc-bh"><b>Last 8 weeks</b><span>Market weeks, noon ET to noon ET · label = bracket it settled in · click a red dot for that spike</span></div><div id="pcweeks"></div></div>
@@ -3532,9 +3549,9 @@ async function pcWatchLoad(){await Promise.all(PC_WATCH.map(async w=>{try{const 
    slug=g(p,'slug','market_slug')||'',ev=g(p,'event_slug','eventSlug')||slug,t=g(p,'title','question')||slug,ot=String(g(p,'outcome')||'');
    return{t,ev,u:'https://polymarket.com/event/'+(ev&&ev!=slug?ev+'/':'')+slug,side:ot,sh,avg,now,val:+g(p,'current_value','currentValue')||sh*now,end:String(g(p,'end_date','endDate')||'').slice(0,10)}}).filter(x=>x.sh>0.5&&x.now>0.001&&x.now<0.999);
   PC.wp[w.a]={at:Date.now(),pos,err:''}}catch(e){PC.wp[w.a]=Object.assign(PC.wp[w.a]||{pos:[]},{err:'Could not load positions ('+e.message+')'})}}));
- const box=pc$('#pcwatch');if(box)box.innerHTML=pcWatch()}
-function pcWatch(){const who=PC.f=='trump'?/trump/i:/elon|musk/i,K=v=>usdK(Math.abs(v)),has=w=>{const W=PC.wp[w.a];return W&&W.pos.some(p=>pcIsPost(p.t)&&who.test(p.t))?0:1};
- return PC_WATCH.slice().sort((x,y)=>has(x)-has(y)).map(w=>{const W=PC.wp[w.a];if(!W)return `<div class="pc-box"><div class="pw-hd"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">Loading positions…</span></div></div>`;
+ pcWRefresh()}
+function pcWatch(only){const who=PC.f=='trump'?/trump/i:/elon|musk/i,K=v=>usdK(Math.abs(v)),has=w=>{const W=PC.wp[w.a];return W&&W.pos.some(p=>pcIsPost(p.t)&&who.test(p.t))?0:1};
+ return PC_WATCH.filter(w=>!only||w.a==only).slice().sort((x,y)=>has(x)-has(y)).map(w=>{const W=PC.wp[w.a];if(!W)return `<div class="pc-box"><div class="pw-hd"><a class="nm" href="https://polymarket.com/profile/${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pc-mut">Loading positions…</span></div></div>`;
   const all=PC.wall[w.a],mine=W.pos.filter(p=>pcIsPost(p.t)&&who.test(p.t)),rows=(all?W.pos:mine).slice().sort((x,y)=>(x.end||'9').localeCompare(y.end||'9')||x.t.localeCompare(y.t)),other=W.pos.length-mine.length;
   const tv=rows.reduce((q,p)=>q+p.val,0),tp=rows.reduce((q,p)=>q+(p.val-p.sh*p.avg),0);
   const tr=rows.map(p=>{const pl=p.val-p.sh*p.avg,pc=p.avg>0?(p.now-p.avg)/p.avg*100:null,m=p.t.match(/(\d[\d,]*\s*[-–]\s*\d[\d,]*|\d[\d,]*\s*\+|(?:less|fewer) than \d+|\d+ or (?:more|fewer))/i);
@@ -3542,12 +3559,35 @@ function pcWatch(){const who=PC.f=='trump'?/trump/i:/elon|musk/i,K=v=>usdK(Math.
     <td><span class="pw-s ${/^no$/i.test(p.side)?'n':'y'}">${pcEsc(p.side.toUpperCase())}</span></td><td>${p.sh>=1e3?(p.sh/1e3).toFixed(1)+'K':Math.round(p.sh)}</td><td>${Math.round(p.avg*100)}¢</td><td>${Math.round(p.now*100)}¢</td><td>${usdK(p.val)}</td>
     <td class="${pl>=0?'g':'r'}" title="${pc==null?'':(pc>=0?'+':'')+pc.toFixed(1)+'%'}">${pl>=0?'+':'−'}${K(pl)}</td></tr>`}).join('');
   if(!rows.length&&!all&&!W.err)return `<div class="pc-box pw-empty"><a class="nm" href="#wl=${w.a}" target="_blank" rel="noopener" title="Open in Wallet Lookup (new tab)">${pcEsc(w.n)}</a><span class="pc-mut">no open ${PC.f=='trump'?'Trump':'Elon'} post positions</span>${other>0?`<button class="pw-tg" data-a="${w.a}">Show all ${W.pos.length} positions</button>`:''}</div>`;
-  const op=PC.wopen&&PC.wopen[w.a];
+  const op=only||PC.wopen&&PC.wopen[w.a];
   return `<div class="pc-box${op?'':' pw-shut'}"><div class="pw-hd"><a class="pw-nm pw-ar" href="#" data-a="${w.a}" title="Show positions">${op?'▾':'▸'}</a><a class="nm" href="#wl=${w.a}" target="_blank" rel="noopener" title="Open in Wallet Lookup (new tab)">${pcEsc(w.n)}</a><span class="pc-mut">${w.a.slice(0,6)}…${w.a.slice(-4)} · updated ${new Date(W.at||Date.now()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
    ${other>0||all?`<button class="pw-tg" data-a="${w.a}">${all?'Only '+(PC.f=='trump'?'Trump':'Elon')+' post markets':'Show all '+W.pos.length+' positions'}</button>`:''}
    <div class="st"><span>Positions<b>${rows.length}</b></span><span>Value<b>${usdK(tv)}</b></span><span>Open PnL<b class="${tp>=0?'g':'r'}" style="color:${tp>=0?'#4ade80':'#f87171'}">${tp>=0?'+':'−'}${K(tp)}</b></span></div></div>
    ${W.err?`<div class="pc-err">${pcEsc(W.err)}</div>`:''}
    ${rows.length?`<table class="pw-tb"><tr><th>Market</th><th>Side</th><th>Shares</th><th>Avg</th><th>Now</th><th>Value</th><th>PnL</th></tr>${tr}</table>`:`<div class="pc-mut" style="padding:8px 0">No open ${PC.f=='trump'?'Trump':'Elon'} post-count positions right now.</div>`}</div>`}).join('')}
+/* ---- simplified Post Counts: watched-wallet chips + market cards built only from watched wallets ---- */
+const pcWho=()=>PC.f=='trump'?/trump/i:/elon|musk/i;
+const pcwBr=t=>{const m=String(t).match(/(\d[\d,]*)\s*[-–]\s*(\d[\d,]*)|(\d[\d,]*)\s*\+|(?:less|fewer) than (\d[\d,]*)|(\d[\d,]*) or (more|fewer)/i);if(!m)return null;const n=x=>+String(x).replace(/,/g,'');
+ if(m[1])return{l:m[1]+'–'+m[2],lo:n(m[1]),hi:n(m[2])};if(m[3])return{l:m[3]+'+',lo:n(m[3]),hi:null};if(m[4])return{l:'<'+m[4],lo:-1,hi:n(m[4])-1};return m[6]=='more'?{l:m[5]+'+',lo:n(m[5]),hi:null}:{l:'≤'+m[5],lo:-1,hi:n(m[5])}};
+function pcChips(){const who=pcWho();if(!PC_WATCH.length)return '';
+ return '<div class="pcw-chips">'+PC_WATCH.map(w=>{const W=PC.wp[w.a],P=W?W.pos.filter(p=>pcIsPost(p.t)&&who.test(p.t)):[],v=P.reduce((q,p)=>q+p.val,0),pl=P.reduce((q,p)=>q+(p.val-p.sh*p.avg),0),on=PC.wsel==w.a;
+  return `<button type="button" class="pcw-chip${on?' on':''}${W&&!P.length?' off':''}" data-a="${w.a}" title="${on?'Hide':'Show'} ${pcEsc(w.n)}'s positions"><b>${pcEsc(w.n)}</b>${!W?'<span class="pc-mut">…</span>':P.length?`<span>${usdK(v)}</span><span class="${pl>=0?'g':'r'}">${pl>=0?'+':'−'}${usdK(Math.abs(pl))}</span>`:'<span class="pc-mut">no position</span>'}</button>`}).join('')+'</div>'+(PC.wsel&&PC_WATCH.some(w=>w.a==PC.wsel)?`<div class="pcw-one">${pcWatch(PC.wsel)}</div>`:'')}
+function pcWMarkets(){const who=pcWho(),ev={};
+ PC_WATCH.forEach(w=>{const W=PC.wp[w.a];if(!W)return;W.pos.filter(p=>pcIsPost(p.t)&&who.test(p.t)).forEach(p=>{const e=ev[p.ev]||(ev[p.ev]={ev:p.ev,t:p.t,end:p.end,br:{}}),b=pcwBr(p.t)||{l:p.t,lo:1e9,hi:null},k=b.l,B=e.br[k]||(e.br[k]={b,u:p.u,now:{},rows:[]});
+  B.rows.push({w,p});B.now[p.side.toUpperCase()]=p.now})});
+ const E=Object.values(ev).sort((a,b)=>(a.end||'9').localeCompare(b.end||'9'));
+ if(!E.length)return `<div class="pc-mut" style="padding:14px 4px">${PC_WATCH.some(w=>!PC.wp[w.a])?'Loading watched wallets…':'None of the watched wallets hold an open '+(PC.f=='trump'?'Trump':'Elon')+' post-count market right now.'}</div>`;
+ return '<div class="pcw-grid">'+E.map(e=>{const win=(e.t.match(/(?:from|between)\s+(.+?)\??$/i)||[])[1]||e.end,card=PC.cards.find(c=>c.venue=='poly'&&String(c.url).includes(e.ev)),S=card?pcModel(card):null,now=Date.now();
+  const brs=Object.values(e.br).sort((a,b)=>a.b.lo-b.b.lo),all=brs.flatMap(B=>B.rows),tv=all.reduce((q,r)=>q+r.p.val,0),tp=all.reduce((q,r)=>q+(r.p.val-r.p.sh*r.p.avg),0),nw=new Set(all.map(r=>r.w.a)).size;
+  return `<div class="pc-card pcw-card"><div class="pcw-h"><div style="min-width:0"><a class="pc-t" href="https://polymarket.com/event/${pcEsc(e.ev)}" target="_blank" rel="noopener">${PC.f=='trump'?'Trump':'Elon'} posts · ${pcEsc(win)}</a>
+    <div class="pc-sub">${nw} watched wallet${nw==1?'':'s'} · ${usdK(tv)} held · <span class="${tp>=0?'g':'r'}">${tp>=0?'+':'−'}${usdK(Math.abs(tp))}</span>${card&&card.end>now?' · ends in '+pcDur(card.end-now):''}</div></div>
+    ${card?`<div class="pcw-st"><div><label>${now>=card.start?'Count now':'Not started'}</label><b>${now>=card.start&&card.count!=null?card.count:'—'}</b></div><div><label>Model median</label><b>${S?S.med:'—'}</b></div></div>`:''}</div>
+   ${brs.map(B=>{const mb=card&&card.br.find(x=>x.l==B.b.l||(x.lo==B.b.lo&&x.hi==B.b.hi)),inM=S&&S.med>=B.b.lo&&S.med<=(B.b.hi==null?Infinity:B.b.hi),yv=B.rows.filter(r=>/^yes$/i.test(r.p.side)).reduce((q,r)=>q+r.p.val,0),nv=B.rows.filter(r=>/^no$/i.test(r.p.side)).reduce((q,r)=>q+r.p.val,0);
+    return `<div class="pcw-br${inM?' med':''}"><div class="pcw-bh"><a href="${pcEsc(B.u)}" target="_blank" rel="noopener"><b>${pcEsc(B.b.l)}</b></a>
+      <span class="pc-mut">${B.now.YES!=null?'Yes '+Math.round(B.now.YES*100)+'¢':B.now.NO!=null?'Yes '+Math.round((1-B.now.NO)*100)+'¢':''}${mb&&mb.m!=null?' · model '+pcPct(mb.m):''}</span>
+      <span class="pcw-sp">${yv?`<span class="pw-s y">YES ${usdK(yv)}</span>`:''}${nv?`<span class="pw-s n">NO ${usdK(nv)}</span>`:''}</span></div>
+     ${B.rows.sort((x,y)=>y.p.val-x.p.val).map(({w,p})=>{const pl=p.val-p.sh*p.avg;return `<div class="pcw-r"><a href="#wl=${w.a}" target="_blank" rel="noopener">${pcEsc(w.n)}</a><span class="pw-s ${/^no$/i.test(p.side)?'n':'y'}">${pcEsc(p.side.toUpperCase())}</span><span>${usdK(p.val)}</span><span class="pc-mut">${Math.round(p.avg*100)}¢ → ${Math.round(p.now*100)}¢</span><span class="${pl>=0?'g':'r'}">${pl>=0?'+':'−'}${usdK(Math.abs(pl))}</span></div>`}).join('')}</div>`}).join('')}</div>`}).join('')+'</div>'}
+function pcWRefresh(){const a=pc$('#pcwchips'),b=pc$('#pcwm');if(a)a.innerHTML=pcChips();if(b)b.innerHTML=pcWMarkets()}
 function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  const cards=PC.cards.filter(c=>PC.f==c.who&&(PC.ven=='all'||PC.ven==c.venue)&&c.end>now).sort((a,b)=>(a.start>now)-(b.start>now)||a.end-b.end);
  const edges=[];
@@ -3569,18 +3609,22 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  edges.sort((x,y)=>Math.abs(y.b.edge)-Math.abs(x.b.edge));
  const eh=edges.slice(0,8).map(({c,b})=>`<a class="pc-er" href="${pcEsc(c.url)}" target="_blank" rel="noopener"><span class="pc-es ${b.side}">${b.side=='yes'?'Yes':'No'}</span><span class="pc-en">${pcEsc(b.l)} <span class="pc-mut">· ${pcEsc(c.title.replace(/\?$/,''))}</span></span><span>${b.side=='yes'?`ask ${pcC(b.a)}`:`bid ${pcC(b.b)}`}</span><span>model <b>${pcPct(b.m)}</b></span><span class="${b.edge>0?'pc-g':'pc-r'}">${b.edge>0?'+':''}${Math.round(b.edge*100)} pts</span></a>`).join('');
  box.innerHTML=`${PC.err?`<div class="pc-err">${pcEsc(PC.err)}</div>`:''}
-  ${pcDash()}
-  <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Live open positions</span></div>
-  <div id="pcwatch">${pcWatch()}</div>
-  ${PC.f=='trump'?'':`<div class="pc-h"><b>Top Elon post traders</b><span class="pc-mut">Most profit on resolved Elon post-count markets · Watch adds them above</span></div><div id="pctop">${etTable()}</div>`}
-  <div class="pc-h"><b>Biggest gaps right now</b><span class="pc-mut">Model vs market, 4+ points, where you can trade at that price</span></div>
-  <div class="pc-edges">${eh||`<div class="pc-mut" style="padding:14px 4px">${PC.busy&&!PC.cards.length?'Loading…':'No gaps of 4+ points right now'}</div>`}</div>
+  ${pcDash('head')}
+  <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Click a name to see their positions · ${PC.f=='trump'?'Trump':'Elon'} post markets only</span></div>
+  <div id="pcwchips">${pcChips()}</div>
+  <div class="pc-h"><b>Their markets</b><span class="pc-mut">Post-count markets the watched wallets hold right now, by bracket</span></div>
+  <div id="pcwm">${pcWMarkets()}</div>
   <div class="pc-h"><b>Markets</b><span class="pc-mut">${cards.length} open · sorted by end time</span></div>
   <div class="pc-lg" style="margin:0 0 12px"><span><i style="background:#2a2a2a;height:10px;vertical-align:-1px"></i>Market price</span><span><i style="background:#4ade80;height:4px"></i>Model probability</span><span>Edge = model minus market, in points</span></div>
   <div class="pc-grid">${html||`<div class="pc-mut" style="padding:20px 4px">${PC.busy?'Loading live counts and prices…':'No open post-count markets for this filter'}</div>`}</div>
+  <button type="button" class="pc-moreall" id="pcmore">${PC.more?'Hide more stats ▴':'More stats ▾ <span>pace, past weeks, posting hours, spikes, top traders, biggest gaps</span>'}</button>
+  ${PC.more?`${pcDash('more')}
+  ${PC.f=='trump'?'':`<div class="pc-h"><b>Top Elon post traders</b><span class="pc-mut">Most profit on resolved Elon post-count markets · Watch adds them to Watched wallets</span></div><div id="pctop">${etTable()}</div>`}
+  <div class="pc-h"><b>Biggest gaps right now</b><span class="pc-mut">Model vs market, 4+ points, where you can trade at that price</span></div>
+  <div class="pc-edges">${eh||`<div class="pc-mut" style="padding:14px 4px">${PC.busy&&!PC.cards.length?'Loading…':'No gaps of 4+ points right now'}</div>`}</div>`:''}
   <div class="pc-note">How the model works: it replays Elon's or Trump's real posting days from the last ~5 weeks (recent days count more, weekends replay weekends) over the time left in each window, 4,000 times. It adjusts for how fast they're posting in this window so far and adds some week-to-week noise. The count comes from Polymarket's XTracker (the official Polymarket source). Kalshi settles Trump's posts on Roll Call, which can differ slightly. Statistical estimate only, not financial advice.</div>`;
  box.querySelectorAll('.pc-more').forEach(b=>b.onclick=()=>{PC.open[b.dataset.k]=!PC.open[b.dataset.k];pcRender()});
- if(!box.pwW){box.pwW=1;box.addEventListener('click',e=>{const n=e.target.closest('.pw-nm');if(n){e.preventDefault();PC.wopen=PC.wopen||{};PC.wopen[n.dataset.a]=!PC.wopen[n.dataset.a];pc$('#pcwatch').innerHTML=pcWatch();return}const b=e.target.closest('.pw-tg');if(!b)return;PC.wall[b.dataset.a]=!PC.wall[b.dataset.a];pc$('#pcwatch').innerHTML=pcWatch()});}
+ if(!box.pwW){box.pwW=1;box.addEventListener('click',e=>{const ch=e.target.closest('.pcw-chip');if(ch){PC.wsel=PC.wsel==ch.dataset.a?null:ch.dataset.a;pcWRefresh();return}if(e.target.closest('#pcmore')){PC.more=!PC.more;pcRender();return}const n=e.target.closest('.pw-nm');if(n){e.preventDefault();PC.wopen=PC.wopen||{};PC.wopen[n.dataset.a]=!PC.wopen[n.dataset.a];pcWRefresh();return}const b=e.target.closest('.pw-tg');if(!b)return;PC.wall[b.dataset.a]=!PC.wall[b.dataset.a];pcWRefresh()});}
  try{pcDashWire()}catch(e){console.error(e)}
  const u=pc$('#pcupd');if(u)u.textContent=PC.busy?'Updating…':PC.at?'Updated '+new Date(PC.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}
 function pcInit(){if(!pcInit.done){pcInit.done=1;etLoad();
