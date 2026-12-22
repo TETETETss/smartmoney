@@ -390,7 +390,7 @@ def build_group(W, min_value, label, min_traders=None):
     solo_ok = SOLO_MIN > 0
     for cid, m in markets.items():
         tr = list(m['tr'].values())
-        if len(tr) < MT and not (solo_ok and sum(t['val'] for t in tr) >= SOLO_MIN): continue   # every market needs 2+ traders (mention markets: no $ minimum)
+        if len(tr) < MT and cat_of(m['t']) != 'Mention' and not (solo_ok and sum(t['val'] for t in tr) >= SOLO_MIN): continue   # mention markets: always a card, even with 1 trader   # every market needs 2+ traders (mention markets: no $ minimum)
         cy = sum(t['side'] == 'Yes' for t in tr); top = 'Yes' if cy >= len(tr) - cy else 'No'
         url = 'https://polymarket.com/event/' + (f"{m['ev']}/{m['slug']}" if m['ev'] and m['ev'] != m['slug'] else (m['slug'] or ''))
         title = m['t']
