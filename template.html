@@ -3532,7 +3532,7 @@ function pcDashWire(){pcPace();pcWeeks();pcHours();const sm=pc$('#pcspm');if(sm)
   ev.querySelectorAll('.pc-evx').forEach(b=>b.onclick=()=>{const u=pcEvLoad();u.splice(+b.dataset.u,1);pcEvSave(u);ev.innerHTML=pcEvents();wire()})};wire()}
 
 /* Watched wallets on Post Counts: live open positions, refreshed with the page */
-const PC_BASE=[{a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'}];
+const PC_BASE=[{a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'},{a:'0x69645cea639e7a19cbde6c126a197bc1abafef53',n:'PredictionYogi'}];
 let PC_WATCH=PC_BASE.slice(),ET=null,ETW=LS.get('sm_pcw',null);
 const etName=w=>w.n||w.a.slice(0,6)+'…'+w.a.slice(-4);
 function pcWatchSet(){const top=ET&&ET.w||[],pick=ETW||top.slice(0,5).map(w=>w.a),by=Object.fromEntries(top.map(w=>[w.a,w]));
