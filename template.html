@@ -257,6 +257,8 @@ tr.grp .rtk .lb.n,tr.grp .rtk .lb b{color:#fff;font-weight:400}
 .pcw-r{display:grid;grid-template-columns:minmax(0,1.4fr) 44px 70px 90px 70px;gap:8px;align-items:center;padding:4px 0 4px 12px;font-size:13px;font-variant-numeric:tabular-nums}
 .pcw-r a{color:#ddd;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcw-r a:hover{text-decoration:underline}.pcw-r>span{text-align:right}.pcw-r .pw-s{justify-self:start;text-align:center}
 .pc-moreall{display:block;width:100%;margin:26px 0 6px;background:#121212;border:1px solid #262626;border-radius:14px;color:#ddd;padding:14px 18px;font:14px inherit;text-align:left;cursor:pointer}.pc-moreall span{color:#777;margin-left:6px}.pc-moreall:hover{border-color:#444}
+#v-posts .pc-secs{display:flex;gap:4px;padding:4px;background:#121212;border:1px solid #262626;border-radius:14px;width:max-content;margin-bottom:14px}
+#v-posts .pc-sec{background:none;border:0;color:#999;font:600 14px inherit;padding:9px 18px;border-radius:10px;cursor:pointer}#v-posts .pc-sec:hover{color:#fff}#v-posts .pc-sec.on{background:#fff;color:#000}
 /* Sizing % cell, coloured by side */
 .szp{font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
 th.szh{padding-left:6px!important}td.r:has(.szp){padding-left:4px}.szp.szsy{color:#86c99c}.szp.szsn{color:#d79a9a}.szp.szsx{color:#777}
@@ -1284,6 +1286,7 @@ tr.th2 th{padding-top:8px!important;padding-bottom:4px!important;border-top:0!im
     <div class="sortnote">Live post count, model odds for every bracket, and where the market disagrees</div>
    </div></div>
    <div class="pc-wrap">
+    <div class="pc-secs"><button type="button" class="pc-sec" data-s="main">Overview</button><button type="button" class="pc-sec" data-s="watch">Watched wallets</button></div>
     <div class="pc-bar">
      <button class="pc-tab on" data-v="elon">Elon Musk · X</button><button class="pc-tab" data-v="trump">Donald Trump · Truth Social</button>
      <span class="pc-gap"></span>
@@ -3598,6 +3601,10 @@ function pcWCard(m){const yes=m.yes!=null?m.yes:m.no!=null?1-m.no:null,nop=yes==
  <div class="st"><label>NOW</label><div class="v"><span class="${top=='Yes'?'g':'rd'}">${top.toUpperCase()} ${cc(nowTop)}¢</span>${mb&&mb.m!=null?`<small style="flex-basis:100%">model ${pcPct(mb.m)} yes</small>`:''}</div></div></div>
  <table><tr><th>Trader</th><th class="r">Value</th><th class="r">Size</th><th class="r">Avg</th><th class="r">Now</th><th class="r">PnL</th></tr>${grp}</table></div>`}
 function pcWRefresh(){const a=pc$('#pcwchips'),b=pc$('#pcwm');if(a)a.innerHTML=pcChips();if(b){b.innerHTML=pcWMarkets();b.querySelectorAll('.card').forEach(thMoveEl)}}
+function pcSecWatch(){return `  <div class="pc-h"><b>Watched wallets' markets</b><span class="pc-mut">Post-count markets the watched wallets hold right now, one card per bracket</span></div>
+  <div id="pcwm">${pcWMarkets()}</div>
+  <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Click a name to see their positions · ${PC.f=='trump'?'Trump':'Elon'} post markets only</span></div>
+  <div id="pcwchips">${pcChips()}</div>`}
 function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  const cards=PC.cards.filter(c=>PC.f==c.who&&(PC.ven=='all'||PC.ven==c.venue)&&c.end>now).sort((a,b)=>(a.start>now)-(b.start>now)||a.end-b.end);
  const edges=[];
@@ -3619,11 +3626,7 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  edges.sort((x,y)=>Math.abs(y.b.edge)-Math.abs(x.b.edge));
  const eh=edges.slice(0,8).map(({c,b})=>`<a class="pc-er" href="${pcEsc(c.url)}" target="_blank" rel="noopener"><span class="pc-es ${b.side}">${b.side=='yes'?'Yes':'No'}</span><span class="pc-en">${pcEsc(b.l)} <span class="pc-mut">· ${pcEsc(c.title.replace(/\?$/,''))}</span></span><span>${b.side=='yes'?`ask ${pcC(b.a)}`:`bid ${pcC(b.b)}`}</span><span>model <b>${pcPct(b.m)}</b></span><span class="${b.edge>0?'pc-g':'pc-r'}">${b.edge>0?'+':''}${Math.round(b.edge*100)} pts</span></a>`).join('');
  box.innerHTML=`${PC.err?`<div class="pc-err">${pcEsc(PC.err)}</div>`:''}
-  <div class="pc-h"><b>Watched wallets' markets</b><span class="pc-mut">Post-count markets the watched wallets hold right now, one card per bracket</span></div>
-  <div id="pcwm">${pcWMarkets()}</div>
-  <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Click a name to see their positions · ${PC.f=='trump'?'Trump':'Elon'} post markets only</span></div>
-  <div id="pcwchips">${pcChips()}</div>
-  ${pcDash('head')}
+  ${PC.sec=='watch'?pcSecWatch():`  ${pcDash('head')}
   ${pcDash('more')}
   ${PC.f=='trump'?'':`<div class="pc-h"><b>Top Elon post traders</b><span class="pc-mut">Most profit on resolved Elon post-count markets · Watch adds them to Watched wallets</span></div><div id="pctop">${etTable()}</div>`}
   <div class="pc-h"><b>Biggest gaps right now</b><span class="pc-mut">Model vs market, 4+ points, where you can trade at that price</span></div>
@@ -3631,13 +3634,15 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
   <div class="pc-h"><b>Markets</b><span class="pc-mut">${cards.length} open · sorted by end time</span></div>
   <div class="pc-lg" style="margin:0 0 12px"><span><i style="background:#2a2a2a;height:10px;vertical-align:-1px"></i>Market price</span><span><i style="background:#4ade80;height:4px"></i>Model probability</span><span>Edge = model minus market, in points</span></div>
   <div class="pc-grid">${html||`<div class="pc-mut" style="padding:20px 4px">${PC.busy?'Loading live counts and prices…':'No open post-count markets for this filter'}</div>`}</div>
-  <div class="pc-note">How the model works: it replays Elon's or Trump's real posting days from the last ~5 weeks (recent days count more, weekends replay weekends) over the time left in each window, 4,000 times. It adjusts for how fast they're posting in this window so far and adds some week-to-week noise. The count comes from Polymarket's XTracker (the official Polymarket source). Kalshi settles Trump's posts on Roll Call, which can differ slightly. Statistical estimate only, not financial advice.</div>`;
+  <div class="pc-note">How the model works: it replays Elon's or Trump's real posting days from the last ~5 weeks (recent days count more, weekends replay weekends) over the time left in each window, 4,000 times. It adjusts for how fast they're posting in this window so far and adds some week-to-week noise. The count comes from Polymarket's XTracker (the official Polymarket source). Kalshi settles Trump's posts on Roll Call, which can differ slightly. Statistical estimate only, not financial advice.</div>`}
+`;
  box.querySelectorAll('.pc-more').forEach(b=>b.onclick=()=>{PC.open[b.dataset.k]=!PC.open[b.dataset.k];pcRender()});
  if(!box.pwW){box.pwW=1;box.addEventListener('click',e=>{const ch=e.target.closest('.pcw-chip');if(ch){PC.wsel=PC.wsel==ch.dataset.a?null:ch.dataset.a;pcWRefresh();return}if(e.target.closest('#pcmore')){PC.more=!PC.more;pcRender();return}const n=e.target.closest('.pw-nm');if(n){e.preventDefault();PC.wopen=PC.wopen||{};PC.wopen[n.dataset.a]=!PC.wopen[n.dataset.a];pcWRefresh();return}const b=e.target.closest('.pw-tg');if(!b)return;PC.wall[b.dataset.a]=!PC.wall[b.dataset.a];pcWRefresh()});}
  box.querySelectorAll('#pcwm .card').forEach(thMoveEl);
  try{pcDashWire()}catch(e){console.error(e)}
  const u=pc$('#pcupd');if(u)u.textContent=PC.busy?'Updating…':PC.at?'Updated '+new Date(PC.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}
-function pcInit(){if(!pcInit.done){pcInit.done=1;etLoad();
+function pcSecSet(v){PC.sec=v;LS.set('sm_pcsec',v);document.querySelectorAll('#v-posts .pc-sec').forEach(b=>b.classList.toggle('on',b.dataset.s==v));document.querySelectorAll('#v-posts .pc-bar .pc-f').forEach(b=>b.style.display=v=='watch'?'none':'');pcRender()}
+function pcInit(){if(!pcInit.done){pcInit.done=1;etLoad();PC.sec=LS.get('sm_pcsec','main');document.querySelectorAll('#v-posts .pc-sec').forEach(b=>b.onclick=()=>pcSecSet(b.dataset.s));setTimeout(()=>pcSecSet(PC.sec));
  document.querySelectorAll('#v-posts .pc-f').forEach(b=>b.onclick=()=>{const g=b.dataset.g;PC[g]=b.dataset.v;document.querySelectorAll(`#v-posts .pc-f[data-g="${g}"]`).forEach(x=>x.classList.toggle('on',x===b));pcRender()});
  document.querySelectorAll('#v-posts .pc-tab').forEach(b=>b.onclick=()=>{PC.f=b.dataset.v;PC.sel=null;PC.hov=null;document.querySelectorAll('#v-posts .pc-tab').forEach(x=>x.classList.toggle('on',x===b));pcRender()});
  pc$('#pcref').onclick=()=>pcLoad(true);
