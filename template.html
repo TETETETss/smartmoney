@@ -3615,12 +3615,12 @@ function pcRender(){const box=pc$('#pcout');if(!box)return;const now=Date.now();
  edges.sort((x,y)=>Math.abs(y.b.edge)-Math.abs(x.b.edge));
  const eh=edges.slice(0,8).map(({c,b})=>`<a class="pc-er" href="${pcEsc(c.url)}" target="_blank" rel="noopener"><span class="pc-es ${b.side}">${b.side=='yes'?'Yes':'No'}</span><span class="pc-en">${pcEsc(b.l)} <span class="pc-mut">· ${pcEsc(c.title.replace(/\?$/,''))}</span></span><span>${b.side=='yes'?`ask ${pcC(b.a)}`:`bid ${pcC(b.b)}`}</span><span>model <b>${pcPct(b.m)}</b></span><span class="${b.edge>0?'pc-g':'pc-r'}">${b.edge>0?'+':''}${Math.round(b.edge*100)} pts</span></a>`).join('');
  box.innerHTML=`${PC.err?`<div class="pc-err">${pcEsc(PC.err)}</div>`:''}
-  ${pcDash('head')}
-  ${pcDash('more')}
+  <div class="pc-h"><b>Watched wallets' markets</b><span class="pc-mut">Post-count markets the watched wallets hold right now, one card per bracket</span></div>
+  <div id="pcwm">${pcWMarkets()}</div>
   <div class="pc-h"><b>Watched wallets</b><span class="pc-mut">Click a name to see their positions · ${PC.f=='trump'?'Trump':'Elon'} post markets only</span></div>
   <div id="pcwchips">${pcChips()}</div>
-  <div class="pc-h"><b>Their markets</b><span class="pc-mut">Post-count markets the watched wallets hold right now, by bracket</span></div>
-  <div id="pcwm">${pcWMarkets()}</div>
+  ${pcDash('head')}
+  ${pcDash('more')}
   ${PC.f=='trump'?'':`<div class="pc-h"><b>Top Elon post traders</b><span class="pc-mut">Most profit on resolved Elon post-count markets · Watch adds them to Watched wallets</span></div><div id="pctop">${etTable()}</div>`}
   <div class="pc-h"><b>Biggest gaps right now</b><span class="pc-mut">Model vs market, 4+ points, where you can trade at that price</span></div>
   <div class="pc-edges">${eh||`<div class="pc-mut" style="padding:14px 4px">${PC.busy&&!PC.cards.length?'Loading…':'No gaps of 4+ points right now'}</div>`}</div>
