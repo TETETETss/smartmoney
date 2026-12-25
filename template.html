@@ -3535,13 +3535,26 @@ function pcDashWire(){pcPace();pcWeeks();pcHours();const sm=pc$('#pcspm');if(sm)
   ev.querySelectorAll('.pc-evx').forEach(b=>b.onclick=()=>{const u=pcEvLoad();u.splice(+b.dataset.u,1);pcEvSave(u);ev.innerHTML=pcEvents();wire()})};wire()}
 
 /* Watched wallets on Post Counts: live open positions, refreshed with the page */
-const PC_BASE=[{a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'},{a:'0x69645cea639e7a19cbde6c126a197bc1abafef53',n:'PredictionYogi'}];
-let PC_WATCH=PC_BASE.slice(),ET=null,ETW=LS.get('sm_pcw',null);
+const PC_BASE=[
+ {a:'0xf14ec403ec03d8f5329aed6587252667bcc76173',n:'snazzyox5708'},
+ {a:'0x750545482cf883fcd5e7f7ad8e14d3f61a322978',n:'Elonboy'},
+ {a:'0xb0ccfba29aaf3c20ce28cf97349c951ba589f09b',n:'YuzuLemon'},
+ {a:'0x09b4c4173607390b4a499d91b43b713987d3e56d',n:'AndreaPirlo'},
+ {a:'0x2ea825a7eaafa49b59b61af8f376923dc1e4ffcf',n:'0x2ea8…ffcf'},
+ {a:'0xbdeedf59ca8fa76218f46203a3300c483de0543b',n:'zb8zb9'},
+ {a:'0xb831a1d17dc7cc13815e665fb94f34473e33892b',n:'ElonJail'},
+ {a:'0x524db836890e08aceb3abcdee98d44240e324495',n:'BigMackyG'},
+ {a:'0x206191d01c411a5b346d11a2df2d463a356b8ec9',n:'rebotsliaf'},
+ {a:'0x97ff9e9affb3acf739161deef10492a96a36d095',n:'niceShare'}
+];
+const PC_WK='sm_pcw_v2';
+let PC_WATCH=PC_BASE.slice(),ET=null,ETW=LS.get(PC_WK,null);if(!Array.isArray(ETW))ETW=null;
 const etName=w=>w.n||w.a.slice(0,6)+'…'+w.a.slice(-4);
-function pcWatchSet(){const top=ET&&ET.w||[],pick=ETW||top.slice(0,5).map(w=>w.a),by=Object.fromEntries(top.map(w=>[w.a,w]));
- PC_WATCH=PC_BASE.concat(pick.filter(a=>!PC_BASE.some(b=>b.a==a)).map(a=>({a,n:by[a]?etName(by[a]):a.slice(0,6)+'…'+a.slice(-4)})))}
+function pcWatchPick(){return Array.isArray(ETW)?ETW:PC_BASE.map(w=>w.a)}
+function pcWatchSet(){const top=ET&&ET.w||[],by=Object.fromEntries(top.map(w=>[w.a,w])),base=Object.fromEntries(PC_BASE.map(w=>[w.a,w.n]));
+ PC_WATCH=pcWatchPick().filter((a,i,L)=>a&&L.indexOf(a)==i).map(a=>({a,n:base[a]||(by[a]?etName(by[a]):a.slice(0,6)+'…'+a.slice(-4))}))}
 async function etLoad(){try{ET=await fetch('elontop.json?t='+Date.now()).then(r=>r.ok?r.json():null)}catch(e){ET=null}pcWatchSet();pcWatchLoad();const b=pc$('#pctop');if(b)b.innerHTML=etTable()}
-function etWatch(a){const top=ET&&ET.w||[];let L=ETW||top.slice(0,5).map(w=>w.a);L=L.includes(a)?L.filter(x=>x!=a):L.concat(a);ETW=L;LS.set('sm_pcw',L);pcWatchSet();pcWatchLoad();const b=pc$('#pctop');if(b)b.innerHTML=etTable()}
+function etWatch(a){let L=pcWatchPick().slice();L=L.includes(a)?L.filter(x=>x!=a):L.concat(a);ETW=L;LS.set(PC_WK,L);pcWatchSet();pcWatchLoad();const b=pc$('#pctop');if(b)b.innerHTML=etTable()}
 function etTable(){if(!ET||!ET.w)return '<div class="pc-mut" style="padding:12px 4px">The list is still being built. It fills in over the next few site updates.</div>';
  if(!ET.w.length)return `<div class="pc-mut" style="padding:12px 4px">Reading resolved markets (${ET.markets} so far)… the list appears after a few site updates.</div>`;
  const on=new Set(PC_WATCH.map(w=>w.a));
